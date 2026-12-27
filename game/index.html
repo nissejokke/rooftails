@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Takåsar – kattspel</title>
-<meta name="claude:search" content="Takåsar, ett litet plattformsspel i pixelgrafik där en orange katt springer över stadens tak och genom gränderna. Spelaren hoppar, klättrar, rusar, smyger och slår med tassen, samlar fiskar, undviker kråkor och hittar hem. Två banor, en i skymning och en i månsken, med tangentbord eller pekskärm.">
+<meta name="claude:search" content="Takåsar, ett litet plattformsspel i pixelgrafik där en orange katt springer över stadens tak och genom gränder och hamn. Spelaren hoppar, klättrar, rusar, smyger och slår med tassen, samlar fiskar, undviker kråkor och hittar hem. Tre banor, i skymning, månsken och gryning, med tangentbord eller pekskärm.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
 <style>
@@ -25,7 +25,7 @@ h2{font-size:calc(var(--u)*22)}
 .panel p{margin:0;max-width:34ch;font-size:clamp(14px,calc(var(--u)*7),20px);text-shadow:0 1px 0 #24102e,0 0 6px #24102e}
 #pause,#win{background:rgba(23,17,58,.78)}
 #scene{justify-content:flex-start;align-items:flex-start;padding:calc(var(--u)*5)}#skip{font-size:15px;padding:8px 12px}
-.row{display:flex;gap:12px;flex-wrap:wrap}
+.row{display:flex;gap:12px;flex-wrap:wrap}#levels{display:grid;gap:12px}#levels .alt{font-size:15px}
 .alt{background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}.alt:hover{background:#853a88}
 dl{margin:0;display:flex;gap:calc(var(--u)*16);font-size:clamp(14px,calc(var(--u)*6.5),18px)}
 dt{color:#ffd098}dd{margin:0;font:600 calc(var(--u)*14)/1.1 'Pixelify Sans',Figtree,sans-serif}
@@ -37,18 +37,18 @@ dt{color:#ffd098}dd{margin:0;font:600 calc(var(--u)*14)/1.1 'Pixelify Sans',Figt
 kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:4px 7px;box-shadow:inset 0 -2px 0 #24102e;white-space:nowrap}
 #keys span{white-space:nowrap;margin:0 9px;display:inline-block;padding:3px 0}
 #pads{display:none}
-@media (pointer:coarse){#keys{display:none}#pads{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 22px;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}#pads.on{visibility:visible}#pads .side{display:grid;grid-template-columns:repeat(2,minmax(64px,78px));gap:8px}#pads button{min-width:60px;min-height:60px;padding:8px;touch-action:none;background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}#pads button.down{background:#853a88}#pads [data-k=j]{grid-column:1/-1;background:#ffb75c;color:#24102e;box-shadow:inset 0 -4px 0 #cf5f2c}#pads svg{display:block;margin:auto}}
+@media (pointer:coarse){#keys{display:none}#pads{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 22px;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}#pads.on{visibility:visible}#pads .side{display:grid;grid-template-columns:repeat(2,minmax(64px,78px));gap:8px}#pads button{min-width:60px;min-height:60px;padding:8px;touch-action:none;background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}#pads button.down{background:#853a88}#pads button.hint{outline:3px solid #fff3d2;outline-offset:-3px}#pads [data-k=j]{grid-column:1/-1;background:#ffb75c;color:#24102e;box-shadow:inset 0 -4px 0 #cf5f2c}#pads svg{display:block;margin:auto}}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:500px){#pads{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;pointer-events:none;opacity:.8}#pads button{pointer-events:auto}}
-@media (max-width:640px){#title p{max-width:26ch}#title{padding-top:calc(var(--u)*10);gap:calc(var(--u)*3)}#levels{position:absolute;left:calc(var(--u)*12);right:calc(var(--u)*12);bottom:calc(var(--u)*6);gap:8px}#levels button{padding:10px 12px 14px;font-size:16px}.panel{gap:8px}#win dl{gap:24px}dd{font-size:18px}#win p{max-width:none}#win #wbest{display:none}}
+@media (max-width:640px){#title p{max-width:26ch}#title{padding-top:calc(var(--u)*10);gap:calc(var(--u)*3)}#levels{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);bottom:calc(var(--u)*5);gap:8px}#levels .row{gap:8px;flex-wrap:nowrap}#levels button{padding:10px 9px 14px;font-size:15px;white-space:nowrap}#levels span{display:none}.panel{gap:8px}#win dl{gap:24px}dd{font-size:18px}#win p{max-width:none}#win #wbest{display:none}}
 @media (prefers-reduced-motion:reduce){#say{transition:none}}
 </style>
 </head>
 <body>
 <main id="stage"><div id="screen">
 <canvas id="game" width="480" height="270" role="img" aria-label="Spelplanen: en orange katt på taken i solnedgången"></canvas>
-<section class="panel" id="title"><h1>Takåsar</h1><p>Spring över taken, samla fiskar och hitta hem.</p><div class="row" id="levels"><button id="start" disabled>Laddar</button><button id="start2" class="alt" disabled>Bana 2: Månsken</button><button id="story" class="alt" disabled>Se mellanakten</button></div></section>
+<section class="panel" id="title"><h1>Takåsar</h1><p>Spring över taken, samla fiskar och hitta hem.</p><div id="levels"><div class="row"><button id="start" disabled>Laddar</button><button id="start2" disabled><span>Bana </span>2: Månsken</button><button id="start3" disabled><span>Bana </span>3: Gryning</button></div><div class="row"><button id="story" class="alt" disabled>Mellanakt 1</button><button id="story2" class="alt" disabled>Mellanakt 2</button></div></div></section>
 <section class="panel" id="pause" hidden><h2>Paus</h2><div class="row"><button id="resume">Fortsätt</button><button id="restart" class="alt">Börja om</button><button id="menu" class="alt">Till menyn</button></div></section>
-<section class="panel" id="win" hidden><h2 id="whead">Hemma igen</h2><p id="wline"></p><dl><div><dt>Fiskar</dt><dd id="wfish"></dd></div><div><dt>Guldfiskar</dt><dd id="wgold"></dd></div><div><dt>Tid</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><div class="row"><button id="next">Nästa bana</button><button id="again">Spela igen</button></div></section>
+<section class="panel" id="win" hidden><h2 id="whead">Hemma igen</h2><p id="wline"></p><dl><div><dt>Fiskar</dt><dd id="wfish"></dd></div><div><dt>Guldfiskar</dt><dd id="wgold"></dd></div><div><dt>Tid</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><div class="row"><button id="next">Nästa bana</button><button id="again">Spela igen</button><button id="wmenu" class="alt">Till menyn</button></div></section>
 <section class="panel" id="scene" hidden><button id="skip" class="alt">Hoppa över</button></section>
 <div id="tools"><button id="bsound" aria-pressed="true">Ljud på</button><button id="bpause" hidden>Paus</button></div>
 <p id="say" role="status"></p>

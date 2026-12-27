@@ -40,9 +40,22 @@ const BANA1 = {
     [3765, 130], [3870, 114], [3987, 122], [4070, 129],
     [4260, 146], [4260, 126], [4479, 138], [4555, 179, 2],
   ],
+  // lektioner: en skylt vid varje ny teknik och en spökkatt som visar rörelsen medan katten är mellan x0 och x1.
+  // go styr spökkatten med samma regler som i spelet: s är spökkatten, t steget, m dess minne. Svaret är knapparna den håller. ok = den lyckades
+  lessons: [
+    { k: 'jump', title: 'HOPPA', sign: 92, x0: 0, x1: 172, keys: ['r', 'j'], from: 70, go: (s, t, m) => { if (s.x > 126 && s.ground && !m.done) { m.h = 24; m.done = 1 } return { r: s.x < 222, j: m.h-- > 0 } }, ok: s => s.ground && s.x > 200 },
+    { k: 'paw', title: 'SLÅ', sign: 224, x0: 196, x1: 300, crate: 0, keys: ['x'], from: 286, go: (s, t) => ({ x: t > 20 && t % 42 < 9 }), ok: s => s.crates[0] < 3 },
+    { k: 'high', title: 'HÖGT HOPP', sign: 874, x0: 815, x1: 1074, keys: ['r', 'j'], from: 856, go: (s, t, m) => { if (s.ground && s.x > 880 && s.x < 945 && !(m.h > 0) && !m.w) { m.h = 24; m.w = 34 } if (m.w) m.w--; return { r: s.x < 1112, j: m.h-- > 0 } }, ok: s => s.ground && s.y === 120 },
+    { k: 'stomp', title: 'STUDSA', sign: 1160, x0: 1130, x1: 1300, crow: 0, at: 1290, keys: ['r', 'j'], from: 1146, go: (s, t, m) => { if (s.crows[0].x - s.x < 98) m.j = 1; return { r: s.x < 1306 && !(m.j && s.crows[0].away && s.vy > 0), j: m.j } }, ok: s => s.crows[0].away > 0 },
+    { k: 'bell', title: 'VÄGGHOPP', sign: 2758, x0: 2735, x1: 2872, keys: ['l', 'r', 'j'], from: 2838, go: (s, t, m) => { m.d = m.d || 1; if (s.climb) m.c = (m.c || 0) + 1; if (t === 12 || m.c > 14) { if (m.c > 14) m.d = -m.d; m.c = 0; m.h = 20 } return { r: t > 8 && m.d > 0 && !s.bell, l: m.d < 0 && !s.bell, j: m.h-- > 0 } }, ok: s => s.bell > 0 || s.y < 62 },
+    { k: 'glide', title: 'GLID', sign: 3014, x0: 2870, x1: 3075, crow: 2, at: 3160, keys: ['r', 'f', 'd'], from: 2880, go: (s, t, m) => { if (s.x > 2926 && !m.a) { m.a = 1; m.h = 18 } if (s.ground && s.x > 3060) m.g = 1; return { r: !m.g || s.vx > 20, f: !m.g, d: m.g, j: m.h-- > 0 } }, ok: s => s.crows[2].away > 0 },
+    { k: 'climb', title: 'KLÄTTRA', sign: 3176, x0: 3120, x1: 3228, keys: ['r', 'j'], from: 3180, go: (s, t, m) => { if (s.x > 3198 && !m.a) { m.a = 1; m.h = 24 } return { r: s.x < 3262, j: m.h-- > 0 } }, ok: s => s.ground && s.y === 70 },
+    { k: 'rush', title: 'RUSA', sign: 3312, x0: 3240, x1: 3422, keys: ['r', 'f', 'j'], from: 3270, go: (s, t, m) => { if (s.x > 3408 && !m.a) { m.a = 1; m.h = 30 } return { r: s.x < 3580, f: s.x < 3575, j: m.h-- > 0 } }, ok: s => s.ground && s.x > 3555 },
+    { k: 'leap', title: 'SPRÅNG', sign: 3930, x0: 3880, x1: 4006, keys: ['d'], from: 3976, go: (s, t) => ({ d: t > 15 && t < 60, r: t > 72 && s.x < 4040 }), ok: s => s.ground && s.y === 145 },
+  ],
   // tips visas när katten kommer in mellan x0 och x1
   tips: [
-    { x0: 215, x1: 300, k: 'paw', crate: 0 }, { x0: 1175, x1: 1300, k: 'stomp', crow: 0 }, { x0: 2095, x1: 2165, k: 'loose' }, { x0: 2745, x1: 2860, k: 'bell' }, { x0: 2870, x1: 3060, k: 'glide', crow: 2 }, { x0: 3120, x1: 3226, k: 'climb' }, { x0: 3280, x1: 3420, k: 'rush' }, { x0: 3890, x1: 4005, k: 'leap' },
+    { x0: 2095, x1: 2165, k: 'loose' },
   ],
 };
 // Bana 2: natt. Tre ställen kräver varsin rörelse: första huset (kanthugg), stupet efter fiskskylten (skatstuds) och mjölkskylten (glid).
@@ -86,6 +99,44 @@ const BANA2 = {
     { x0: 270, x1: 455, k: 'ledge' }, { x0: 540, x1: 760, k: 'tunnel' }, { x0: 975, x1: 1040, k: 'birds' }, { x0: 1560, x1: 1625, k: 'down' }, { x0: 1725, x1: 1850, k: 'hog', crow: 1 }, { x0: 2110, x1: 2150, k: 'van' }, { x0: 2630, x1: 2738, k: 'up' }, { x0: 3130, x1: 3300, k: 'combo' },
   ],
 };
-const LEVELS = [BANA1, BANA2];
-for (const L of LEVELS) for (const k of ['streets', 'balconies', 'lows', 'cans', 'fences', 'lamps', 'stacks', 'planks', 'towers', 'bells', 'birds']) L[k] = L[k] || [];
+// Bana 3: gryning i hamnen. Katten bär en skatunge som fladdrar när man håller kvar hoppet, så att fallet bromsas.
+// Två ställen kräver fladdret: det breda vattnet efter bryggan och vinden upp till kranen.
+const BANA3 = {
+  id: 3, name: 'Gryning', tid: 'takasar-tid-b3-1', home: 'Ungen är hemma!', chick: 1, harbor: 1,
+  art: { sky: 'sky3', city1: 'city1c', city2: 'city2c', city3: 'city3c', level: 'level3', cat: 'cat', items: 'items' },
+  look: { bird: '#5a6a98', line: '#4a3a58', cable: '#4a3a58', smoke: ['#e3b9c8', '#fff3d2'] },
+  w: 4935, h: 520, water: 470, start: { x: 60, y: 430 }, goalX: 4825,
+  roofs: [{ x: 3260, w: 240, y: 270, brick: 1 }],
+  streets: [ // kajer, brygga och kranens banor. t = tjocklek, annars går de ända ned
+    { x: -20, w: 600, y: 430, kind: 'quay' }, { x: 1000, w: 300, y: 436, kind: 'pier', t: 12 }, { x: 2010, w: 690, y: 430, kind: 'quay' }, { x: 3060, w: 205, y: 430, kind: 'quay' },
+    { x: 3605, w: 120, y: 190, kind: 'jib', t: 14 }, { x: 3835, w: 215, y: 70, kind: 'jib', t: 14 }, { x: 4200, w: 160, y: 80, kind: 'jib', t: 14 }, { x: 4605, w: 330, y: 70, kind: 'jib', t: 14 },
+  ],
+  boats: [{ x: 715, w: 140, y: 446, cab: [74, 36, 30], c: 0 }, { x: 1505, w: 170, y: 446, cab: [30, 36, 30], c: 1 }],
+  buoys: [{ x: 1735, y: 450 }, { x: 1803, y: 450 }, { x: 1871, y: 450 }, { x: 1939, y: 450 }],             // 28 breda, sjunker sakta under katten
+  swings: [{ x0: 2725, x1: 3035, w: 48, y: 424, arc: 34, period: 5 }],
+  winds: [{ x: 3503, w: 96, y0: 350, y1: 160 }, { x: 3732, w: 98, y0: 260, y1: 40 }],                     // uppvindar: bär bara den som fladdrar
+  cans: [{ x: 190, w: 14, h: 14, kind: 'bollard' }, { x: 262, w: 30, h: 22, kind: 'fish' }, { x: 520, w: 14, h: 14, kind: 'bollard' }, { x: 2245, w: 96, h: 40, kind: 'cont', c: 0 }, { x: 2350, w: 96, h: 80, kind: 'cont', c: 1 }, { x: 3160, w: 96, h: 40, kind: 'cont', c: 2 }],
+  lows: [{ kind: 'cont', x: 2500, y: 376, w: 100, h: 40 }],
+  crates: [{ x: 2160, n: 2 }],
+  bouncers: [],
+  birds: [[4435, 78], [4520, 66]],
+  gold: [[807, 316], [2880, 352], [3550, 122]],                                // gömda: ovanför styrhytten, över svängande kroken, högst upp i första vinden
+  ropes: [], loose: [], dormers: [], chimneys: [],
+  lanterns: [{ x: 1030 }, { x: 1275 }, { x: 2040 }, { x: 2660 }, { x: 3085 }, { x: 3290 }, { x: 3665 }, { x: 3860 }, { x: 4225 }, { x: 4630 }],
+  crows: [{ x0: 330, x1: 450, y: 424, hog: 1, crab: 1 }, { x0: 1150, x1: 1150, y: 330, gull: 1 }, { x0: 2075, x1: 2145, y: 424, hog: 1, crab: 1 }, { x0: 2560, x1: 2560, y: 290, gull: 1 }, { x0: 3380, x1: 3380, y: 170, gull: 1 }],
+  pigeons: [{ x: 120, n: 2 }, { x: 480, n: 2 }, { x: 1100, n: 2 }, { x: 2210, n: 2 }, { x: 3345, n: 3 }, { x: 3940, n: 2 }, { x: 4700, n: 3 }],
+  antennas: [],
+  fish: [
+    [140, 412], [197, 392], [277, 384], [390, 412], [470, 412], [610, 376], [648, 372], [686, 384], [735, 430], [835, 430], [893, 392], [930, 384], [967, 396],
+    [1080, 418], [1150, 418], [1220, 418], [1330, 380], [1370, 370], [1410, 368], [1450, 376], [1553, 398], [1630, 430], [1749, 426], [1817, 426], [1885, 426], [1953, 426],
+    [2095, 412], [2125, 412], [2170, 419, 0], [2293, 366], [2398, 326], [2398, 306], [2520, 422], [2550, 422], [2580, 422], [2550, 352],
+    [2760, 368], [2880, 402], [3000, 368], [3120, 412], [3208, 366], [3246, 330], [3246, 296], [3330, 252], [3430, 232], [3470, 226],
+    [3550, 270], [3550, 230], [3550, 190], [3640, 172], [3690, 172], [3780, 190], [3780, 150], [3780, 110], [3900, 52], [3960, 52], [4080, 20], [4125, 16], [4170, 26], [4280, 62], [4400, 36], [4478, 14], [4563, 14], [4690, 52], [4750, 52],
+  ],
+  tips: [
+    { x0: 20, x1: 180, k: 'carry' }, { x0: 300, x1: 460, k: 'crab', crow: 0 }, { x0: 490, x1: 580, k: 'flutter' }, { x0: 1060, x1: 1180, k: 'gull', crow: 1 }, { x0: 1200, x1: 1300, k: 'wide' }, { x0: 1600, x1: 1690, k: 'buoy' }, { x0: 2615, x1: 2700, k: 'swing' }, { x0: 3400, x1: 3500, k: 'wind' }, { x0: 4290, x1: 4360, k: 'mom' },
+  ],
+};
+const LEVELS = [BANA1, BANA2, BANA3];
+for (const L of LEVELS) for (const k of ['streets', 'balconies', 'lows', 'cans', 'fences', 'lamps', 'stacks', 'planks', 'towers', 'bells', 'birds', 'boats', 'buoys', 'swings', 'winds', 'lessons']) L[k] = L[k] || [];
 if (typeof module !== 'undefined') module.exports = LEVELS;

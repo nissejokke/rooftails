@@ -61,6 +61,25 @@ function cat(pose,t,st){
     cap(-7+w*.8,-8.6,5+ch,0,-6.4,4.6+ch,0,{part:'body',u0:0,u1:.45});cap(0,-6.4,4.6+ch,7,-5.4,4.2+ch*.5,0,{part:'body',u0:.45,u1:1});
     cap(-7+w*.8,-6,4.4+ch*.5,-4.5,-3.2,2.8,2.6,{part:'thigh'});paw(-3,0,3,{});cap(7,-4,2.5,11,-1.8,1.8,3,{part:'leg'});paw(11.5,0,3.2,{});
     hd={x:12,y:-9};tail=[[-11+w*.8,-8],[-16,-6],[-19,-8],[-21+w*2.4,-13]];
+  }else if(pose==='crawl'){ // smyger lågt: magen mot marken, skulderbladen upp i tur och ordning, öronen bakåt
+    const w=Math.sin(t*TAU),leg=(hx,hy,off,z,far,front)=>{let p=(t+off)%1,px,py=0;if(p<.62)px=lerp(5,-5,p/.62);else{const u=(p-.62)/.38;px=lerp(-5,5,u*u*(3-2*u));py=-Math.sin(u*Math.PI)*1.8}
+      px+=hx+(front?2:0);const lift=front?Math.sin((t+off)*TAU)*.9:0,k=ik(hx,hy-lift,px,py-1.9,front?4.4:4.8,front?4.6:4.8,front?1:-1),o={far,part:'leg'};cap(hx,hy-lift,front?2.9:3.7+ch*.3,k[0],Math.min(k[1],-2.6),2,z,o);cap(k[0],Math.min(k[1],-2.6),2,px,py-1.9,1.5,z,o);paw(px,py,z+.3,{far})};
+    leg(7,-5.6,.5,-3.6,1,1);leg(-7,-5,.75,-3.6,1,0);
+    cap(-7,-6.4-w*.4,4.3+ch*.6,0,-5.6,3.9+ch*.6,0,{part:'body',u0:0,u1:.45});cap(0,-5.6,3.9+ch*.6,7,-6.2+w*.4,3.9+ch*.4,0,{part:'body',u0:.45,u1:1});cap(7,-6.4,3.6,11,-7,3.3,.5,{part:'neck'});
+    leg(6.5,-5.6,0,2.6,0,1);leg(-7,-4.8,.25,2.6,0,0);
+    hd={x:14,y:-8};flat=1;tail=[[-11,-6.4],[-16,-3.6],[-20,-2.4],[-24,-3.6-w*1.6]];
+  }else if(pose==='slide'){ // glid på magen: framtassarna före, bakbenen efter
+    const w=Math.sin(t*TAU);cap(8,-3.8,2.4,17,-1.9,1.6,-2,{far:1,part:'leg'});paw(18,0,-2,{far:1});cap(-8,-4,3.2,-14,-2.2,1.7,-3,{far:1,part:'leg'});
+    cap(-7,-5.6,4.4+ch*.6,0,-5.2,4.1+ch*.6,0,{part:'body',u0:0,u1:.45});cap(0,-5.2,4.1+ch*.6,7,-5.4,3.9+ch*.4,0,{part:'body',u0:.45,u1:1});cap(7,-5.8,3.6,10,-7,3.4,.5,{part:'neck'});
+    cap(-7,-4.6,3.6+ch*.3,-12,-2.4,1.8,2.6,{part:'leg'});paw(-15,0,2.8,{});cap(7,-3.8,2.5,14,-1.9,1.7,3,{part:'leg'});paw(15.5,0,3.2,{});
+    hd={x:12,y:-8};flat=1;tail=[[-11,-6.4],[-16,-8],[-20,-9],[-25,-8+w*1.4]];
+  }else if(pose==='lowpaw'){ // tasslag liggande: kroppen kvar mot marken, bara tassen far ut. t 0-1 är ett helt slag
+    const u=t<.2?t/.2*-.5:t<.45?(t-.2)/.25*1.5-.5:1-(t-.45)/.55;
+    cap(8,-4,2.4,12,-1.9,1.6,-3,{far:1,part:'leg'});paw(12.5,0,-3,{far:1});paw(-4,0,-3,{far:1});
+    cap(-7,-6.4,4.3+ch*.6,0,-5.6,3.9+ch*.6,0,{part:'body',u0:0,u1:.45});cap(0,-5.6,3.9+ch*.6,7,-6.2,3.9+ch*.4,0,{part:'body',u0:.45,u1:1});cap(7,-6.4,3.6,11,-7,3.3,.5,{part:'neck'});
+    cap(-7,-5,3.9+ch*.3,-4.5,-3,2.7,2.6,{part:'thigh'});paw(-3,0,3,{});
+    const px=13+Math.max(0,u)*11+Math.min(0,u)*6,py=-3.2-Math.max(0,Math.sin(clamp(u*.5+.5)*Math.PI))*2.2;cap(7,-5,2.8,(7+px)/2,(py-5)/2+.6,2.3,4,{part:'leg'});cap((7+px)/2,(py-5)/2+.6,2.3,px,py,1.8,4,{part:'leg'});cap(px,py,2.2,px+1.8,py+.3,2,6,{part:'paw'});
+    hd={x:14,y:-8};flat=1;tail=[[-11,-6.4],[-16,-3.6],[-20,-3],[-24,-5-u*3]];
   }else if(pose==='paw'){ // t 0-1 är ett helt slag
     const by=-11.5,u=t<.2?t/.2*-.5:t<.45?(t-.2)/.25*1.5-.5:1-(t-.45)/.55,L=(hx,px,z,far,front)=>{const k=ik(hx,by+1.5,px,-2.2,front?4.6:5.2,front?4.8:5,front?1:-1);const o={far,part:'leg'};cap(hx,by+1.5,front?3:3.9+ch*.3,k[0],k[1],2.1,z,o);cap(k[0],k[1],2.1,px,-2.2,1.6,z,o);paw(px,0,z+.3,{far})};
     L(8,9,-3.6,1,1);L(-6,-4,-3.6,1,0);cap(-7,by,5+ch,0,by,4.8+ch,0,{part:'body',u0:0,u1:.45});cap(0,by,4.8+ch,7.5,by-1.4,4.7+ch*.7,0,{part:'body',u0:.45,u1:1});cap(7.5,by-2,4.2,10.5,by-7,3.8,.5,{part:'neck'});L(-7.5,-9,2.6,0,0);
@@ -113,7 +132,7 @@ function cat(pose,t,st){
       if(m.part==='paw')rp=st.white;if(m.part==='neck'&&m.n[0]>-.1)rp=st.white;if(m.part==='body'&&(m.n[1]>.6||(pose==='sit'&&m.u>.6&&m.n[0]>.2)))rp=st.white;if(m.part==='tail'&&m.tu>.84)rp=st.white;
     }
     const c=levels(rp,s);out.px(x,y,c)}
-  head(out,ox+Math.round(hd.x*S),oy+Math.round(hd.y*S),st,eyes,S*hs,shade,levels);
+  head(out,ox+Math.round(hd.x*S),oy+Math.round(hd.y*S),flat?{...st,earsBack:1}:st,eyes,S*hs,shade,levels);
   finish(out,st);
   out.ox=ox;out.oy=oy;return out}
 function head(o,cx,cy,st,eyes,S,shade,levels){
@@ -124,8 +143,8 @@ function head(o,cx,cy,st,eyes,S,shade,levels){
     o.poly([A,B,D],(x,y)=>C(f[clamp((x<cx+tipx*S?f.length-2:f.length-3)-(far?1:0),0,f.length-1)]));
     if(st.inner)o.poly([[A[0]+1.5*S,A[1]],[B[0]+.2,B[1]+2.4*S],[D[0]-1.4*S,D[1]]],st.inner)};
   if(S<1.4){ // handritade öron i liten skala
-    const E=['#....','##...','###..','#i##.','#ii##','#i###'];
-    for(const far of[0,1])E.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='.')return;const f=pt==='calico'&&far?st.stripe:F,n=f.length;
+    const E=st.earsBack?['','','','.##..','##i##','.#ii#']:['#....','##...','###..','#i##.','#ii##','#i###'],eb=st.earsBack?1:0;
+    for(const far of[0,1])E.forEach((r,j)=>[...r].forEach((q,i)=>{if(q==='.')return;if(eb)i-=eb;const f=pt==='calico'&&far?st.stripe:F,n=f.length;
       const c=q==='i'&&st.inner?st.inner:f[clamp((i===0?n-2:n-3)-(far?1:0),0,n-1)];o.px(cx+(far?6-i:-7+i),cy-9+j,c)}))
   }else{ear(-3.7,-5,0);ear(3.9,5.2,1)}
   for(let y=Math.floor(cy-ry-1);y<=cy+ry+1;y++)for(let x=Math.floor(cx-rx-1);x<=cx+rx+1;x++){let u=(x+.5-cx)/rx,v=(y+.5-cy)/ry;const pw=Math.abs(u)**2.1+Math.abs(v)**(v<0?1.9:2.15);if(pw>1)continue;const nz=Math.sqrt(Math.max(0,1-u*u*.8-v*v*.8));let s=shade(u*.8,v*.8,nz);
