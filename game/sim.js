@@ -4,7 +4,7 @@ const makeSim = L => {
   const DT = 1 / 60, HW = 6, HH = 20, LOW = 11; // kattens halva bredd, höjd och höjd när den trycker sig
   const P = { run: 135, acc: 760, airAcc: 560, fric: 950, gUp: 820, gJump: 992, gCut: 2300, gDown: 1160, jump: 322, maxFall: 330, coyote: 6, buffer: 7, bounce: 410,
     rush: 240, rushAcc: 420, slip: 520, sneak: 40, charge: 20, leap: 385, climb: 70, grip: 78, slide: 55, wallX: 150, wallY: 300, paw: 18, looseT: 36, looseBack: 170, ledge: 12, glide: 260, stompHi: 330, snack: 12, birdBack: 150, flut: 45, flap: 75, wind: 150, sink: .42,
-    gust: 150, gustAir: 100, gustT: 300, gustWarn: 165, gustBlow: 228, train: 400 }; // fartvind: takt, när den förvarnar och när den blåser. train: tågets fart i pixlar per sekund
+    gust: 150, gustAir: 100, gustT: 260, gustWarn: 134, gustBlow: 188, train: 400 }; // fartvind: takt, när den förvarnar och när den blåser. train: tågets fart i pixlar per sekund
   const bases = [...L.roofs, ...L.streets], roofAt = x => bases.find(r => x >= r.x && x < r.x + r.w);
   const floorAt = x => L.low && x > L.low[0] && x < L.low[1] ? L.h : L.base || L.h; // nedersta synliga raden: under den har katten ramlat
 
@@ -34,13 +34,14 @@ const makeSim = L => {
 
   // 0 lugnt, 1 vindstruten reser sig, 2 det blåser
   const gustAt = (x, f) => { if (!L.gusts.some(q => x > q.x0 && x < q.x1)) return 0; const u = f % P.gustT; return u < P.gustWarn ? 0 : u < P.gustBlow ? 1 : 2 };
-  const TUN = 640, tunnelX = (i, t) => L.tunnels[i].x + TUN - P.train * t / 60; // tunnelns mynning, t steg efter att den satts igång
+  const TUN = 640, tunnelX = (i, t) => L.tunnels[i].x + (L.tunnels[i].lead || TUN) - P.train * t / 60; // tunnelns mynning, t steg efter att den satts igång
+  const SP = { w: 38, y0: 210, y1: 224 }, spoutX = s => s.spx - P.train * s.sp / 60; // vattentornets arm: för låg att krypa under, lagom att hoppa över
   const inside = s => L.tunnels.find((q, i) => { if (!s.tun[i] || s.tun[i] >= 300) return false; const f = tunnelX(i, s.tun[i]); return s.x > f && s.x < f + q.len });
 
   // climb: 1 klättrar, 2 glider. grip: ork kvar. wc/ws: nyss vid vägg och på vilken sida. wj: sida för senaste vägghoppet. duck: hur länge katten tryckt sig
   const MOVE = { climb: 0, grip: P.grip, wc: 0, ws: 0, wj: 0, lock: 0, duck: 0, dp: false, paw: 0, hit: false, flap: P.flap, flut: 0, grab: 0, dark: 0 };
-  const create = () => ({ frame: 0, time: 0, x: L.start.x, y: L.start.y, vx: 0, vy: 0, face: 1, ground: true, on: -1, coyote: 0, buf: 0, cut: false, air: 0, drop: 0, inv: 0, stun: 0, hearts: 3, cp: -1, got: L.fish.map(() => false), crows: L.crows.map((c, i) => ({ x: c.x0 + (c.x1 - c.x0) * .5, dir: i % 2 ? 1 : -1, away: 0, y: c.y, vy: 0 })), crates: L.crates.map(c => c.n), loose: L.loose.map(() => 0), gold: L.gold.map(() => false), birds: L.birds.map(() => 0), sink: L.buoys.map(() => 0), tun: L.tunnels.map(() => 0), bell: 0, snack: 0, ...MOVE, won: false, ev: [] });
-  const respawn = s => { const c = s.cp < 0 ? L.start : { x: L.lanterns[s.cp].x, y: roofAt(L.lanterns[s.cp].x).y }; Object.assign(s, { x: c.x, y: c.y, vx: 0, vy: 0, ground: true, on: -1, inv: 90, stun: 0, face: 1, buf: 0, drop: 0, ...MOVE }); s.loose.fill(0); s.birds.fill(0); s.sink.fill(0); s.tun.fill(0) };
+  const create = () => ({ frame: 0, time: 0, x: L.start.x, y: L.start.y, vx: 0, vy: 0, face: 1, ground: true, on: -1, coyote: 0, buf: 0, cut: false, air: 0, drop: 0, inv: 0, stun: 0, hearts: 3, cp: -1, got: L.fish.map(() => false), crows: L.crows.map((c, i) => ({ x: c.x0 + (c.x1 - c.x0) * .5, dir: i % 2 ? 1 : -1, away: 0, y: c.y, vy: 0 })), crates: L.crates.map(c => c.n), loose: L.loose.map(() => 0), gold: L.gold.map(() => false), birds: L.birds.map(() => 0), sink: L.buoys.map(() => 0), tun: L.tunnels.map(() => 0), sp: 0, spx: 0, spn: 0, bell: 0, snack: 0, ...MOVE, won: false, ev: [] });
+  const respawn = s => { const c = s.cp < 0 ? L.start : { x: L.lanterns[s.cp].x, y: roofAt(L.lanterns[s.cp].x).y }; Object.assign(s, { x: c.x, y: c.y, vx: 0, vy: 0, ground: true, on: -1, inv: 90, stun: 0, face: 1, buf: 0, drop: 0, ...MOVE }); s.loose.fill(0); s.birds.fill(0); s.sink.fill(0); s.tun.fill(0); s.sp = 0 };
   const hurt = (s, dir) => { s.hearts--; s.ev.push('hurt'); if (s.hearts <= 0) { s.hearts = 3; s.ev.push('retry'); respawn(s); return } s.inv = 90; s.stun = 16; s.vx = dir * 120; s.vy = -187; s.ground = false; s.cut = true; s.duck = 0; s.climb = 0; s.wc = 0 };
 
   // inp: { l, r, d, rush, jump (hålls), press, paw (nytt tryck detta steg) }. opt.no stänger av en teknik, för testerna
@@ -55,6 +56,8 @@ const makeSim = L => {
     s.birds.forEach((t, i) => { if (t) s.birds[i] = t >= P.birdBack ? 0 : t + 1 });
     // tunnel: den som inte ligger ner när mynningen kommer slår i
     L.tunnels.forEach((q, i) => { if (s.tun[i]) { if (s.tun[i] < 300) s.tun[i]++ } else if (s.x > q.x && s.x < q.x + 300) { s.tun[i] = 1; s.ev.push('tunnel:' + i) } });
+    // vattentorn: kommer aldrig samtidigt som en tunnel eller så att armen är framme när det blåser
+    if (s.sp) { if (++s.sp > 330) s.sp = 0 } else if (!opt.noCrows && s.ground && s.tun.every(t => !t || t > 200)) { const q = L.spouts.find(q => s.x > q.x0 && s.x < q.x1), u = s.frame % P.gustT; if (q && (u <= P.gustBlow - 28 - q.lead * .15 || u >= P.gustT + 2 - q.lead * .094 || !L.gusts.some(w => s.x < w.x1 && s.x + 240 > w.x0))) { s.sp = 1; s.spx = s.x + q.lead; s.spn++; s.ev.push('spout:' + s.spn) } }
     const cave = inside(s); if (cave && !s.dark) { s.dark = 1; if (s.y - (s.duck ? LOW : HH) < cave.y) { s.y = Math.max(s.y, cave.y + LOW); s.vy = Math.max(0, s.vy); s.vx = 0; if (!s.inv) { s.hearts--; s.ev.push('hurt', 'bonk'); if (s.hearts <= 0) { s.hearts = 3; s.ev.push('retry'); respawn(s) } else s.inv = 90 } } } else if (!cave) s.dark = 0;
     const tight = !!inside(s) && s.y - HH < cave.y && s.y - LOW >= cave.y - .01 || lows.some(b => s.x + HW > b.x && s.x - HW < b.x + b.w && s.y - HH < b.y + b.h && s.y - LOW >= b.y + b.h - .01); // för lågt för att resa sig
     const dir = s.stun ? 0 : s.lock ? -s.ws : (inp.r ? 1 : 0) - (inp.l ? 1 : 0), v0 = Math.abs(s.vx);
@@ -114,7 +117,7 @@ const makeSim = L => {
     if (!opt.noCrows) s.crows.forEach((c, i) => { const d = L.crows[i]; if (c.away) { c.away++; if (d.man) { c.up = false; if (c.away > 240) c.away = 0; return } if (d.hog) { c.x += c.dir * Math.max(0, 3.4 - c.away / 30);
         if (!roofAt(c.x)) { c.y += Math.max(1, (c.y - d.y) * .2); if (c.away < 500 && c.y > (L.water || L.h)) { c.away = 500; if (L.water) s.ev.push('splash:' + Math.round(c.x)) } } } else { c.x += c.dir * 2; c.y -= 1.6 } return }
       if (d.man) { // konduktören: luckan skallrar, han tittar upp en stund och försvinner igen
-        const u = (s.frame + d.ph) % 300, was = c.up; c.up = u > 195 && !s.tun.some(t => t && t < 260); c.shake = u > 150 && !c.up; c.dir = s.x < c.x ? -1 : 1; if (u === 151 && Math.abs(s.x - c.x) < 260) s.ev.push('rattle:' + i); if (!c.up) return; const dx = Math.abs(s.x - c.x);
+        const u = (s.frame + d.ph) % 300, was = c.up; c.up = u > 195 && !s.tun.some(t => t && t < 260) && !(s.sp && s.sp < 130); c.shake = u > 150 && !c.up; c.dir = s.x < c.x ? -1 : 1; if (u === 151 && Math.abs(s.x - c.x) < 260) s.ev.push('rattle:' + i); if (!c.up) return; const dx = Math.abs(s.x - c.x);
         if (!was) { s.ev.push('hatch:' + i); if (dx < 17 && s.y > d.y && s.y < d.y + 24) { s.vy = -260; s.boost = true; s.ground = false; s.on = -1; return } }
         if (dx < 15 && s.y > d.y - 6 && s.y < d.y + 24) { if (s.vy > 30 && s.y < d.y + 8) { c.away = 1; s.vy = inp.jump ? -P.stompHi : -260; s.grip = P.grip; s.wj = 0; s.boost = true; s.ground = false; s.ev.push('stomp:' + i) } else if (s.duck && Math.abs(s.vx) > 110) { c.away = 1; s.ev.push('swat:' + i) } else if (!s.inv) hurt(s, s.x < c.x ? -1 : 1) } return }
       if (d.gull) { // måsen varnar, dyker förbi där katten är på väg och flyger hem igen
@@ -123,6 +126,7 @@ const makeSim = L => {
       else c.x += c.dir * (d.hog ? 20 : 42) * DT; if (!d.gull) { if (c.x > d.x1) c.dir = -1; if (c.x < d.x0) c.dir = 1; c.y = d.hog ? d.y : d.y + Math.sin((s.frame + i * 40) / 14) * 4 }
       if (s.duck && Math.abs(s.vx) > 110 && Math.abs(c.x - s.x) < 22 && Math.abs(c.y - s.y + 12) < 18) { c.away = 1; c.dir = Math.sign(s.vx); s.ev.push('swat:' + i); return }
       if (Math.abs(c.x - s.x) < 13 && s.y > c.y - 6 && s.y - (s.duck ? 6 : HH) < c.y + 5) { if (!d.hog && s.vy > 30 && s.y < c.y + 5) { c.away = 1; s.vy = inp.jump ? -P.stompHi : -260; s.grip = P.grip; s.flap = P.flap; s.wj = 0; s.boost = true; s.ground = false; s.ev.push('stomp:' + i) } else if (!s.inv) hurt(s, s.x < c.x ? -1 : 1) } });
+    if (s.sp && !s.inv) { const x = spoutX(s); if (s.x + HW > x && s.x - HW < x + SP.w && s.y > SP.y0 + 4 && s.y - (s.duck ? LOW : HH) < SP.y1) { s.ev.push('bonk', 'douse'); hurt(s, -1) } }
     if (s.y > (L.water ? L.water + 14 : L.track && s.x < L.stop + 60 ? L.track : floorAt(s.x) + 40)) { if (L.water) s.ev.push('splash:' + Math.round(s.x)); s.hearts--; s.ev.push('fall'); if (s.hearts <= 0) { s.hearts = 3; s.ev.push('retry') } respawn(s) }
     return s;
   }
@@ -131,6 +135,6 @@ const makeSim = L => {
     for (let t = 0; t < 420 && won < 45; t++) { const k = q.go(s, t, m), c = s.crows[q.crow]; step(s, { l: k.l, r: k.r, d: k.d, rush: k.f, jump: k.j, press: k.j && !j, paw: k.x && !x }, { noCrows: q.crow === undefined }); j = k.j; x = k.x; if (won || q.ok(s)) won++;
       out.push({ x: s.x, y: s.y, vx: s.vx, vy: s.vy, face: s.face, ground: s.ground, climb: s.climb, duck: s.duck, paw: s.paw, stun: s.stun, keys: k, crow: c && { x: c.x, y: c.y, dir: c.dir, away: c.away } }) }
     out.ok = won > 0; out.hurt = s.hearts < 3; return out };
-  return { record, L, P, step, create, liftX, roofAt, floorAt, swingAt, gustAt, tunnelX, vents, surfs };
+  return { record, L, P, step, create, liftX, roofAt, floorAt, swingAt, gustAt, tunnelX, spoutX, vents, surfs };
 };
 if (typeof module !== 'undefined') module.exports = makeSim;
