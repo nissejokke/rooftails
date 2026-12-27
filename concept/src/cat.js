@@ -49,6 +49,30 @@ function cat(pose,t,st){
     cap(7.5,-14,4,11,-17,3.7,.5,{part:'neck'});
     L(7,-10.5,9.5,-6,11,-1.5,2.6,0);L(-7,-13,-10,-9,-14,-6,2.6,0);
     hd={x:13,y:-20};const w=Math.sin(t*TAU);tail=[[-10,-17],[-14,-21],[-14,-27],[-18+w*1.5,-31]];
+  }else if(pose==='climb'){ // lodrät mot en vägg vid x=6
+    const w=Math.sin(t*TAU),L=(hx,hy,px,py,z,far,back)=>{const k=ik(hx,hy,px-2.6,py+.6,back?4.8:4.6,4.8,back?1:1),o={far,part:'leg'};cap(hx,hy,back?3.7:2.8,k[0],k[1],2.1,z,o);cap(k[0],k[1],2.1,px-2.6,py+.6,1.6,z,o);cap(px-2,py+.4,1.7,px-1,py-1.4,1.6,z+.3,{far,part:'paw'})};
+    L(-4,-20,6,-26+w*3,-3.4,1,0);L(-5,-8,6,-9-w*2.4,-3.4,1,1);
+    cap(-6.5,-8,5+ch,-6,-14,4.7+ch,0,{part:'body',u0:0,u1:.45});cap(-6,-14,4.7+ch,-5,-22,4.4+ch*.6,0,{part:'body',u0:.45,u1:1});cap(-5,-22,4,-5.5,-26,3.7,.5,{part:'neck'});
+    L(-3.5,-20,6,-22-w*3,4.6,0,0);L(-5.5,-7,6,-4+w*2.4,3.6,0,1);
+    hd={x:-6,y:-31+Math.round(w*.5)};tail=[[-9,-5],[-14,-2],[-19,-4],[-19+w*1.5,-11]];
+  }else if(pose==='duck'){ // tryckt mot marken, rumpan vickar
+    const w=Math.sin(t*TAU*2);
+    cap(9,-3.4,2.4,14,-1.8,1.7,-2,{far:1,part:'leg'});paw(-4,0,-3,{far:1});
+    cap(-7+w*.8,-8.6,5+ch,0,-6.4,4.6+ch,0,{part:'body',u0:0,u1:.45});cap(0,-6.4,4.6+ch,7,-5.4,4.2+ch*.5,0,{part:'body',u0:.45,u1:1});
+    cap(-7+w*.8,-6,4.4+ch*.5,-4.5,-3.2,2.8,2.6,{part:'thigh'});paw(-3,0,3,{});cap(7,-4,2.5,11,-1.8,1.8,3,{part:'leg'});paw(11.5,0,3.2,{});
+    hd={x:12,y:-9};tail=[[-11+w*.8,-8],[-16,-6],[-19,-8],[-21+w*2.4,-13]];
+  }else if(pose==='paw'){ // t 0-1 är ett helt slag
+    const by=-11.5,u=t<.2?t/.2*-.5:t<.45?(t-.2)/.25*1.5-.5:1-(t-.45)/.55,L=(hx,px,z,far,front)=>{const k=ik(hx,by+1.5,px,-2.2,front?4.6:5.2,front?4.8:5,front?1:-1);const o={far,part:'leg'};cap(hx,by+1.5,front?3:3.9+ch*.3,k[0],k[1],2.1,z,o);cap(k[0],k[1],2.1,px,-2.2,1.6,z,o);paw(px,0,z+.3,{far})};
+    L(8,9,-3.6,1,1);L(-6,-4,-3.6,1,0);cap(-7,by,5+ch,0,by,4.8+ch,0,{part:'body',u0:0,u1:.45});cap(0,by,4.8+ch,7.5,by-1.4,4.7+ch*.7,0,{part:'body',u0:.45,u1:1});cap(7.5,by-2,4.2,10.5,by-7,3.8,.5,{part:'neck'});L(-7.5,-9,2.6,0,0);
+    const px=12+Math.max(0,u)*11+Math.min(0,u)*4,py=-9-Math.sin(clamp(u*.5+.5)*Math.PI)*4;cap(8,by,3,(8+px)/2,(by+py)/2+1,2.3,4,{part:'leg'});cap((8+px)/2,(by+py)/2+1,2.3,px,py,1.8,4,{part:'leg'});cap(px,py,2.2,px+1.8,py+.3,2,6,{part:'paw'});
+    hd={x:11+Math.round(Math.max(0,u)*1.5),y:-22};tail=[[-11,by-1],[-16,by],[-20,by-3],[-22,by-9-u*3]];
+  }else if(pose==='rush'){ // galopp: samlad och utsträckt
+    const e=Math.cos(t*TAU),up=-Math.max(0,Math.sin(t*TAU*2))*1.6,by=-11+up,L=(hx,px,py,z,far,front)=>{const k=ik(hx,by+1.5,px,py,front?4.9:5.4,front?5.2:5.4,front?1:-1);const o={far,part:'leg'};cap(hx,by+1.5,front?3:3.8,k[0],k[1],2.1,z,o);cap(k[0],k[1],2.1,px,py,1.6,z,o);cap(px,py+.4,1.7,px+1.6,py+.6,1.5,z+.3,{far,part:'paw'})};
+    const fx=8+e*8,bx=-6-e*8,fy=-2.2-Math.max(0,e)*4,hy=-2.2-Math.max(0,e)*3;
+    L(8,fx-2.5,fy+.6,-3.6,1,1);L(-7,bx+2.5,hy+.4,-3.6,1,0);
+    cap(-8-e,by+.5,4.7+ch,0,by-1+e*1.4,4.5+ch,0,{part:'body',u0:0,u1:.45});cap(0,by-1+e*1.4,4.5+ch,8+e,by-.5,4.5+ch*.7,0,{part:'body',u0:.45,u1:1});cap(8+e,by-1,4,12+e,by-4,3.7,.5,{part:'neck'});
+    L(8,fx,fy,2.6,0,1);L(-8,bx,hy,2.6,0,0);
+    hd={x:14+Math.round(e),y:-18+Math.round(up)};tail=[[-12-e,by-1],[-17-e,by-3],[-20,by-2-e],[-26,by-4+e*2]];
   }else if(pose==='sleep'){
     const br=Math.sin(t*TAU)*.5;
     cap(-5,-6.5,6.6+ch,3,-6.2,6+ch,0,{part:'body',u0:0,u1:1,dy:br});cap(-5,-7-br*.6,6.4+ch,2,-6.6-br*.5,5.8+ch,.2,{part:'body',u0:0,u1:1});

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Takåsar – kattspel</title>
-<meta name="claude:search" content="Takåsar, ett litet plattformsspel i pixelgrafik där en orange katt springer över stadens tak i solnedgången. Spelaren hoppar mellan skorstenar, tvättlinor och takkupor, samlar fiskar, undviker kråkor och hittar hem. Spelbar provbana med tangentbord eller pekskärm.">
+<meta name="claude:search" content="Takåsar, ett litet plattformsspel i pixelgrafik där en orange katt springer över stadens tak i solnedgången. Spelaren hoppar, klättrar, rusar, smyger och slår med tassen, samlar fiskar, undviker kråkor och hittar hem. Spelbar provbana med tangentbord eller pekskärm.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
 <style>
@@ -36,7 +36,7 @@ dt{color:#ffd098}dd{margin:0;font:600 calc(var(--u)*14)/1.1 'Pixelify Sans',Figt
 kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:4px 7px;box-shadow:inset 0 -2px 0 #24102e;white-space:nowrap}
 #keys span{white-space:nowrap;margin:0 9px;display:inline-block;padding:3px 0}
 #pads{display:none}
-@media (pointer:coarse){#keys{display:none}#pads{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 22px;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}#pads.on{visibility:visible}#pads div{display:flex;gap:8px}#pads button{min-width:60px;min-height:60px;padding:8px;touch-action:none;background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}#pads button.down{background:#853a88}#pads [data-k=j]{min-width:84px;background:#ffb75c;color:#24102e;box-shadow:inset 0 -4px 0 #cf5f2c}#pads svg{display:block;margin:auto}}
+@media (pointer:coarse){#keys{display:none}#pads{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 22px;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}#pads.on{visibility:visible}#pads .side{display:grid;grid-template-columns:repeat(2,minmax(64px,78px));gap:8px}#pads button{min-width:60px;min-height:60px;padding:8px;touch-action:none;background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}#pads button.down{background:#853a88}#pads [data-k=j]{grid-column:1/-1;background:#ffb75c;color:#24102e;box-shadow:inset 0 -4px 0 #cf5f2c}#pads svg{display:block;margin:auto}}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:500px){#pads{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;pointer-events:none;opacity:.8}#pads button{pointer-events:auto}}
 @media (max-width:640px){#title p{max-width:26ch}#title{padding-top:calc(var(--u)*10);gap:calc(var(--u)*3)}#start{position:absolute;left:calc(var(--u)*16);bottom:calc(var(--u)*7)}.panel{gap:8px}#win dl{gap:24px}dd{font-size:18px}#win p{max-width:none}#win #wbest{display:none}}
 @media (prefers-reduced-motion:reduce){#say{transition:none}}
@@ -51,8 +51,8 @@ kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:
 <div id="tools"><button id="bsound" aria-pressed="true">Ljud på</button><button id="bpause" hidden>Paus</button></div>
 <p id="say" role="status"></p>
 </div></main>
-<p id="keys"><span><kbd>←</kbd> <kbd>→</kbd> gå</span><span><kbd>Mellanslag</kbd> hoppa, håll för högre</span><span><kbd>↓</kbd> släpp taget om linan</span><span><kbd>E</kbd> jama</span><span><kbd>P</kbd> paus</span></p>
-<div id="pads"><div><button data-k="l" aria-label="Vänster"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z"/></svg></button><button data-k="r" aria-label="Höger"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1H2v8h2V8h1V7h1V6h1V4H6V3H5V2H4z"/></svg></button></div><div><button data-k="m">Mjau</button><button data-k="j">Hoppa</button></div></div>
+<p id="keys"><span><kbd>←</kbd> <kbd>→</kbd> gå</span><span><kbd>Mellanslag</kbd> hoppa</span><span><kbd>Shift</kbd> rusa</span><span><kbd>↓</kbd> smyg, släpp för språng</span><span><kbd>X</kbd> tasslag</span><span><kbd>E</kbd> jama</span><span><kbd>P</kbd> paus</span></p>
+<div id="pads"><div class="side"><button data-k="m">Mjau</button><button data-k="d">Smyg</button><button data-k="l" aria-label="Vänster"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z"/></svg></button><button data-k="r" aria-label="Höger"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1H2v8h2V8h1V7h1V6h1V4H6V3H5V2H4z"/></svg></button></div><div class="side"><button data-k="f" aria-pressed="false">Rusa</button><button data-k="x">Tass</button><button data-k="j">Hoppa</button></div></div>
 <script src="level.js"></script>
 <script src="sim.js"></script>
 <script src="audio.js"></script>
