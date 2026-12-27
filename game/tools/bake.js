@@ -48,6 +48,13 @@ const spire = (b, x, base, h, w, c, hi) => { b.rect(x - w, base - h * .42, w * 2
     for (let x = r.x - 2; x < r.x + r.w + 2; x++) { const i = (x - r.x + 2) % 11; for (let j = 0; j < 7; j++) { const top = (i === 0 || i === 10) ? 1 : 0; if (j < top) continue; let v = 2.4 + lit(x) * 2.4 - j * .5 + (i === 0 ? -1.6 : i === 10 ? -.5 : 0) + (j === top ? 1.5 : 0); if (j === 6) v = 0; b.px(x, RY + j, T[clamp(Math.round(v), 0, 6)]) } } });
   // brandmurar: tegelgavlar som klorna fäster i
   for (const r of LV.roofs) if (r.brick) for (const [x, w] of [[r.x - 2, 26], [r.x + r.w - 24, 26]]) { brick(x, r.y + 7, w, LV.h - r.y, .9); b.rect(x, r.y + 7, w, 1, T[0]); const q = rng(x); if (x < r.x) for (let k = 0; k < 9; k++) { const X = x + 2 + q() * 9 | 0, Y = r.y + 22 + q() * 88 | 0; for (const d of [0, 2, 4]) b.line(X + d, Y, X + d - 1, Y + 4, T[6]) } }
+  // klockstapel: träben, två tegelväggar och ett litet tak
+  for (const t of LV.towers) { const ry = roofAt(t.x).y, top = t.y + 22;
+    for (const x of [t.x, t.x + t.w - t.wall]) { for (const d of [3, t.wall - 6]) { b.rect(x + d, t.foot, 3, ry - t.foot + 2, T[1]); b.rect(x + d + 2, t.foot, 1, ry - t.foot + 2, T[4]) } b.line(x + 4, t.foot + 4, x + t.wall - 5, ry - 4, T[2]); b.line(x + t.wall - 5, t.foot + 4, x + 4, ry - 4, T[2]); brick(x, top, t.wall, t.foot - top, .9); b.rect(x - 1, t.foot - 3, t.wall + 2, 4, T[2]); b.rect(x - 1, t.foot - 3, t.wall + 2, 1, T[5]); b.rect(x - 1, t.foot, t.wall + 2, 1, T[0]) }
+    for (let y = top; y < t.foot - 3; y++) for (let x = t.x + t.wall; x < t.x + t.w - t.wall; x++) if (y < top + 30 - ((x * 7 + y * 3) % 4)) b.px(x, y, '#241a52'); // skuggan under taket
+    b.poly([[t.x - 6, top], [t.x - 1, t.y], [t.x + t.w + 1, t.y], [t.x + t.w + 6, top]], (x, y) => C(T[clamp(((y - t.y) % 6 === 0 ? 1 : 3) + ((x + y * 3) % 9 === 0 ? 1 : 0), 0, 5)])); b.rect(t.x - 4, t.y, t.w + 8, 2, T[6]); b.rect(t.x - 6, top - 2, t.w + 12, 2, T[1]); b.rect(t.x - 6, top - 3, t.w + 12, 1, T[5]); b.rect(t.x + t.w / 2 - 1, top, 2, 4, T[4]) }
+  // stolpar mellan de lösa plankorna
+  for (const p of LV.loose) { b.rect(p.x + 21, p.y + 7, 2, LV.h - p.y, T[1]); b.rect(p.x + 22, p.y + 7, 1, LV.h - p.y, T[3]); b.rect(p.x + 17, p.y + 7, 10, 2, T[2]) }
   // fristående skorstenar
   for (const s of LV.stacks) { brick(s.x, s.y + 4, s.w, LV.h - s.y); cap(s.x, s.y, s.w); b.rect(s.x - 1, s.y + 34, s.w + 2, 3, T[2]); b.rect(s.x - 1, s.y + 34, s.w + 2, 1, T[4]) }
   // skorstenar på tak
@@ -98,4 +105,8 @@ sheet({ ...st.A, pattern: 'calico', stripe: ['#231d33', '#352b45', '#4a3c58', '#
   { const x = 96, y = 24; o.rect(x, y, 40, 5, T[4]); o.rect(x, y, 40, 1, T[6]); o.rect(x, y + 4, 40, 1, T[0]); for (let i = 7; i < 40; i += 8) o.rect(x + i, y + 1, 1, 3, T[2]); o.rect(x + 2, y + 5, 36, 2, T[1]) }
   // trälåda 20 x 20
   { const x = 144, y = 24; o.rect(x, y, 20, 20, T[3]); for (let i = 0; i < 20; i += 5) o.rect(x + i, y, 1, 20, T[2]); o.frame(x, y, 20, 20, T[4]); o.line(x + 2, y + 17, x + 17, y + 2, T[5]); o.line(x + 2, y + 16, x + 16, y + 2, T[4]); o.rect(x, y, 20, 1, T[6]); o.rect(x + 19, y, 1, 20, T[5]); o.rect(x, y + 19, 20, 1, T[0]) }
+  // lös planka 44 bred, guldfisk, guldfisk som saknas, klocka
+  { const x = 168, y = 24; o.rect(x, y, 44, 5, T[4]); o.rect(x, y, 44, 1, '#ffd094'); o.rect(x, y + 4, 44, 1, T[0]); for (const i of [11, 22, 33]) o.rect(x + i, y + 1, 1, 3, T[2]); for (const i of [3, 40]) o.px(x + i, y + 2, T[1]); o.line(x + 12, y + 3, x + 16, y + 1, T[2]) }
+  spr(o, FISH, { o: '#17113a', a: '#ffd98a', b: '#f59a62', e: '#17113a' }, 9 * 24, 24); spr(o, FISH, { o: '#17113a', a: '#853a88', b: '#5b2c7c', e: '#17113a' }, 9 * 24, 36);
+  { const x = 240, y = 24; o.rect(x + 6, y, 2, 3, T[1]); o.poly([[x + 3, y + 3], [x + 11, y + 3], [x + 12, y + 10], [x + 14, y + 13], [x, y + 13], [x + 2, y + 10]], X => X < x + 5 ? '#f59a62' : X < x + 9 ? '#ffd98a' : '#d46a4c'); o.rect(x, y + 12, 14, 1, '#a94a48'); o.rect(x + 5, y + 4, 1, 6, '#fff3d2'); o.rect(x + 6, y + 13, 2, 3, T[1]) }
   save(o, 'items.png') }

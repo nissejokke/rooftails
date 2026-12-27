@@ -4,7 +4,7 @@ const SIM = (() => {
   const L = typeof LEVEL !== 'undefined' ? LEVEL : require('./level.js');
   const DT = 1 / 60, HW = 6, HH = 20; // kattens halva bredd och höjd
   const P = { run: 135, acc: 760, airAcc: 560, fric: 950, gUp: 820, gJump: 992, gCut: 2300, gDown: 1160, jump: 322, maxFall: 330, coyote: 6, buffer: 7, bounce: 410,
-    rush: 240, rushAcc: 420, slip: 520, sneak: 40, charge: 20, leap: 385, climb: 70, grip: 78, slide: 55, wallX: 150, wallY: 300, paw: 18 };
+    rush: 240, rushAcc: 420, slip: 520, sneak: 40, charge: 20, leap: 385, climb: 70, grip: 78, slide: 55, wallX: 150, wallY: 300, paw: 18, looseT: 36, looseBack: 170 };
   const roofAt = x => L.roofs.find(r => x >= r.x && x < r.x + r.w);
 
   const solids = [], surfs = [], vents = [];
@@ -16,13 +16,15 @@ const SIM = (() => {
   for (const p of L.planks) surfs.push({ type: 'plank', x0: p.x - 3, x1: p.x + p.w + 3, f: () => p.y });
   L.bouncers.forEach((b, i) => { const y = roofAt(b.x).y - 23; surfs.push({ type: 'bounce', id: i, x0: b.x - 4, x1: b.x + 44, f: () => y }) });
   L.ropes.forEach((r, i) => { r.at = x => { const u = (x - r.x0) / (r.x1 - r.x0); return r.y0 + (r.y1 - r.y0) * u + r.sag * Math.sin(Math.PI * u) }; surfs.push({ type: 'rope', id: i, x0: r.x0, x1: r.x1, f: r.at }) });
+  for (const t of L.towers) { for (const x of [t.x, t.x + t.w - t.wall]) solids.push({ x, y: t.y + 22, w: t.wall, h: t.foot - t.y - 22, brick: 1 }); solids.push({ x: t.x - 4, y: t.y, w: t.w + 8, h: 22 }) }
+  const loose = L.loose.map((p, i) => { const f = { type: 'loose', id: i, x0: p.x - 3, x1: p.x + 47, f: () => p.y }; surfs.push(f); return f });
   const liftX = f => { const l = L.lift; return l.x0 + (l.x1 - l.x0 - l.w) * (.5 - .5 * Math.cos(f * DT / l.period * Math.PI * 2)) };
   surfs.push({ type: 'lift', x0: 0, x1: 0, f: () => L.lift.y });
 
   // climb: 1 klättrar, 2 glider. grip: ork kvar. wc/ws: nyss vid vägg och på vilken sida. wj: sida för senaste vägghoppet. duck: hur länge katten tryckt sig
   const MOVE = { climb: 0, grip: P.grip, wc: 0, ws: 0, wj: 0, lock: 0, duck: 0, dp: false, paw: 0, hit: false };
-  const create = () => ({ frame: 0, time: 0, x: L.start.x, y: L.start.y, vx: 0, vy: 0, face: 1, ground: true, on: -1, coyote: 0, buf: 0, cut: false, air: 0, drop: 0, inv: 0, stun: 0, hearts: 3, cp: -1, got: L.fish.map(() => false), crows: L.crows.map((c, i) => ({ x: c.x0 + (c.x1 - c.x0) * .5, dir: i % 2 ? 1 : -1, away: 0, y: c.y, vy: 0 })), crates: L.crates.map(c => c.n), ...MOVE, won: false, ev: [] });
-  const respawn = s => { const c = s.cp < 0 ? L.start : { x: L.lanterns[s.cp].x, y: roofAt(L.lanterns[s.cp].x).y }; Object.assign(s, { x: c.x, y: c.y, vx: 0, vy: 0, ground: true, on: -1, inv: 90, stun: 0, face: 1, buf: 0, drop: 0, ...MOVE }) };
+  const create = () => ({ frame: 0, time: 0, x: L.start.x, y: L.start.y, vx: 0, vy: 0, face: 1, ground: true, on: -1, coyote: 0, buf: 0, cut: false, air: 0, drop: 0, inv: 0, stun: 0, hearts: 3, cp: -1, got: L.fish.map(() => false), crows: L.crows.map((c, i) => ({ x: c.x0 + (c.x1 - c.x0) * .5, dir: i % 2 ? 1 : -1, away: 0, y: c.y, vy: 0 })), crates: L.crates.map(c => c.n), loose: L.loose.map(() => 0), gold: L.gold.map(() => false), bell: 0, ...MOVE, won: false, ev: [] });
+  const respawn = s => { const c = s.cp < 0 ? L.start : { x: L.lanterns[s.cp].x, y: roofAt(L.lanterns[s.cp].x).y }; Object.assign(s, { x: c.x, y: c.y, vx: 0, vy: 0, ground: true, on: -1, inv: 90, stun: 0, face: 1, buf: 0, drop: 0, ...MOVE }); s.loose.fill(0) };
   const hurt = (s, dir) => { s.hearts--; s.ev.push('hurt'); if (s.hearts <= 0) { s.hearts = 3; s.ev.push('retry'); respawn(s); return } s.inv = 90; s.stun = 16; s.vx = dir * 120; s.vy = -187; s.ground = false; s.cut = true; s.duck = 0; s.climb = 0; s.wc = 0 };
 
   // inp: { l, r, d, rush, jump (hålls), press, paw (nytt tryck detta steg) }. opt.no stänger av en teknik, för testerna
@@ -31,6 +33,7 @@ const SIM = (() => {
     s.frame++; s.time += DT; const lx = liftX(s.frame), ldx = lx - liftX(s.frame - 1), lift = surfs[surfs.length - 1]; lift.x0 = lx - 3; lift.x1 = lx + L.lift.w + 3;
     if (s.inv) s.inv--; if (s.stun) s.stun--; if (s.drop) s.drop--; if (s.lock) s.lock--; if (s.wc) s.wc--;
     boxes.forEach((b, i) => { b.h = 20 * s.crates[i]; b.y = b.base - b.h });
+    loose.forEach((f, i) => { if (s.loose[i] && ++s.loose[i] > P.looseBack) s.loose[i] = 0; if (s.loose[i] === P.looseT) s.ev.push('drop:' + i); f.x1 = s.loose[i] >= P.looseT ? f.x0 - 1 : f.x0 + 50 }); if (s.bell) s.bell--;
     const dir = s.stun ? 0 : s.lock ? -s.ws : (inp.r ? 1 : 0) - (inp.l ? 1 : 0), v0 = Math.abs(s.vx);
     // smyga: nytt tryck nedåt på fast underlag. Släpp efter en stund så blir det språng
     const low = s.ground && !s.stun && inp.d && (s.duck || !s.dp) && (s.on < 0 || surfs[s.on].type === 'gable'), charged = s.duck >= P.charge && opt.no !== 'leap'; let leap = charged && s.ground && !s.stun && (!inp.d || inp.press); s.duck = low && !leap ? s.duck + 1 : 0; s.dp = !!inp.d;
@@ -60,6 +63,7 @@ const SIM = (() => {
     if (s.vy >= 0 && !jumped) for (let i = 0; i < surfs.length; i++) { const f = surfs[i]; if (s.x < f.x0 || s.x > f.x1 || (s.drop && f.type !== 'gable')) continue; const y1 = f.f(s.x), y0 = f.f(Math.max(f.x0, Math.min(f.x1, px)));
       if ((was && on === i) || (was && f.type === 'gable' && Math.abs(s.y - y1) < 4) || (!was && py <= y0 + 1.5 && ny >= y1)) { if (f.type === 'bounce') { s.vy = -P.bounce; s.boost = true; s.cut = false; s.ground = false; s.on = -1; ny = y1; s.ev.push('bounce:' + f.id); break } if (!s.ground || y1 <= ny) { ny = y1; s.ground = true; s.on = i } } }
     s.y = ny; if (s.ground) { if (!was && fall > 60) s.ev.push(fall > 250 ? 'thud' : 'land'); s.vy = 0; s.boost = false; s.air = 0; s.grip = P.grip; s.wj = 0; s.wc = 0; s.climb = 0 } else s.air++;
+    if (s.ground && s.on >= 0 && surfs[s.on].type === 'loose' && !s.loose[surfs[s.on].id]) { s.loose[surfs[s.on].id] = 1; s.ev.push('loose:' + surfs[s.on].id) }
     // tasslag: träffar en skata eller en låda framför nosen
     if (inp.paw && !s.paw && !s.stun && !s.climb && opt.no !== 'paw') { s.paw = P.paw; s.hit = false; s.ev.push('paw') } else if (s.paw) s.paw--;
     if (!s.hit && s.paw > 7 && s.paw < 16) { const hx = s.x + s.face * 15;
@@ -67,6 +71,8 @@ const SIM = (() => {
       boxes.forEach((b, i) => { if (!s.hit && s.crates[i] && Math.abs(b.x + 10 - hx) < 18 && s.y > b.y + 2 && s.y - 14 < b.base) { s.crates[i]--; s.hit = true; s.ev.push((s.crates[i] ? 'crate:' : 'open:') + i) } }) }
     // fiskar, lyktor, mål
     L.fish.forEach((f, i) => { if (!s.got[i] && (f[2] === undefined || !s.crates[f[2]]) && Math.abs(f[0] - s.x) < 13 && Math.abs(f[1] - (s.y - 11)) < 15) { s.got[i] = true; s.ev.push('fish:' + i) } });
+    L.gold.forEach((f, i) => { if (!s.gold[i] && Math.abs(f[0] - s.x) < 13 && Math.abs(f[1] - (s.y - 11)) < 15) { s.gold[i] = true; s.ev.push('gold:' + i) } });
+    L.bells.forEach((b, i) => { if (Math.abs(b.x - s.x) < 15 && Math.abs(b.y - (s.y - 14)) < 18) { if (!s.bell) s.ev.push('bell:' + i); s.bell = 40 } });
     L.lanterns.forEach((c, i) => { if (i > s.cp && Math.abs(c.x - s.x) < 14 && Math.abs(s.y - roofAt(c.x).y) < 40) { s.cp = i; s.hearts = 3; s.ev.push('lantern:' + i) } });
     if (s.x > L.goalX && s.ground) { s.won = true; s.vx = 0; s.ev.push('win'); return s }
     // kråkor

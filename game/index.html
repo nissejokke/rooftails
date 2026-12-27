@@ -47,11 +47,11 @@ kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:
 <canvas id="game" width="480" height="270" role="img" aria-label="Spelplanen: en orange katt på taken i solnedgången"></canvas>
 <section class="panel" id="title"><h1>Takåsar</h1><p>Spring över taken, samla fiskar och hitta hem.</p><button id="start" disabled>Laddar</button></section>
 <section class="panel" id="pause" hidden><h2>Paus</h2><div class="row"><button id="resume">Fortsätt</button><button id="restart" class="alt">Börja om</button></div></section>
-<section class="panel" id="win" hidden><h2>Hemma igen</h2><p id="wline"></p><dl><div><dt>Fiskar</dt><dd id="wfish"></dd></div><div><dt>Tid</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><button id="again">Spela igen</button></section>
+<section class="panel" id="win" hidden><h2>Hemma igen</h2><p id="wline"></p><dl><div><dt>Fiskar</dt><dd id="wfish"></dd></div><div><dt>Guldfiskar</dt><dd id="wgold"></dd></div><div><dt>Tid</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><button id="again">Spela igen</button></section>
 <div id="tools"><button id="bsound" aria-pressed="true">Ljud på</button><button id="bpause" hidden>Paus</button></div>
 <p id="say" role="status"></p>
 </div></main>
-<p id="keys"><span><kbd>←</kbd> <kbd>→</kbd> gå</span><span><kbd>Mellanslag</kbd> hoppa</span><span><kbd>Shift</kbd> rusa</span><span><kbd>↓</kbd> smyg, släpp för språng</span><span><kbd>X</kbd> tasslag</span><span><kbd>E</kbd> jama</span><span><kbd>P</kbd> paus</span></p>
+<p id="keys"><span><kbd>←</kbd> <kbd>→</kbd> gå</span><span><kbd>K</kbd> hoppa</span><span><kbd>J</kbd> rusa, slå när du står still</span><span><kbd>↓</kbd> smyg, släpp för språng</span><span><kbd>E</kbd> jama</span><span><kbd>P</kbd> paus</span></p>
 <div id="pads"><div class="side"><button data-k="m">Mjau</button><button data-k="d">Smyg</button><button data-k="l" aria-label="Vänster"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z"/></svg></button><button data-k="r" aria-label="Höger"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1H2v8h2V8h1V7h1V6h1V4H6V3H5V2H4z"/></svg></button></div><div class="side"><button data-k="f" aria-pressed="false">Rusa</button><button data-k="x">Tass</button><button data-k="j">Hoppa</button></div></div>
 <script src="level.js"></script>
 <script src="sim.js"></script>
