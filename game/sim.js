@@ -1,69 +1,76 @@
-// Spelets regler: rörelse, kollision, fiskar, kråkor. Ingen grafik här, så allt går att testa i Node.
+// Spelets regler: rörelse, kollision, fiskar, skator. makeSim(bana) ger reglerna för en bana. Ingen grafik här, så allt går att testa i Node.
 // Ett steg = 1/60 sekund.
-const SIM = (() => {
-  const L = typeof LEVEL !== 'undefined' ? LEVEL : require('./level.js');
-  const DT = 1 / 60, HW = 6, HH = 20; // kattens halva bredd och höjd
+const makeSim = L => {
+  const DT = 1 / 60, HW = 6, HH = 20, LOW = 11; // kattens halva bredd, höjd och höjd när den trycker sig
   const P = { run: 135, acc: 760, airAcc: 560, fric: 950, gUp: 820, gJump: 992, gCut: 2300, gDown: 1160, jump: 322, maxFall: 330, coyote: 6, buffer: 7, bounce: 410,
-    rush: 240, rushAcc: 420, slip: 520, sneak: 40, charge: 20, leap: 385, climb: 70, grip: 78, slide: 55, wallX: 150, wallY: 300, paw: 18, looseT: 36, looseBack: 170, ledge: 12, glide: 260, stompHi: 330, snack: 12 };
-  const roofAt = x => L.roofs.find(r => x >= r.x && x < r.x + r.w);
+    rush: 240, rushAcc: 420, slip: 520, sneak: 40, charge: 20, leap: 385, climb: 70, grip: 78, slide: 55, wallX: 150, wallY: 300, paw: 18, looseT: 36, looseBack: 170, ledge: 12, glide: 260, stompHi: 330, snack: 12, birdBack: 150 };
+  const bases = [...L.roofs, ...L.streets], roofAt = x => bases.find(r => x >= r.x && x < r.x + r.w);
+  const floorAt = x => L.low && x > L.low[0] && x < L.low[1] ? L.h : L.base || L.h; // nedersta synliga raden: under den har katten ramlat
 
   const solids = [], surfs = [], vents = [];
+  for (const r of L.streets) solids.push({ x: r.x - 2, y: r.y, w: r.w + 4, h: 999 });
   for (const r of L.roofs) solids.push({ x: r.x - 2, y: r.y, w: r.w + 4, h: 999, brick: r.brick });
   for (const s of L.stacks) solids.push({ x: s.x - 3, y: s.y, w: s.w + 6, h: 999, brick: 1 });
   for (const c of L.chimneys) { const y = roofAt(c.x).y; solids.push({ x: c.x - 3, y: y - c.h, w: c.w + 6, h: c.h, brick: 1 }); if (c.vent) vents.push({ x: c.x, w: c.w, y: y - c.h }) }
+  for (const c of L.cans) solids.push({ x: c.x, y: roofAt(c.x).y - c.h, w: c.w, h: c.h });
+  const lows = L.lows.map(q => { const b = { x: q.x, y: q.y, w: q.w, h: q.h }; solids.push(b); return b }); // låga passager
   const boxes = L.crates.map(c => { const b = { x: c.x, y: 0, w: 20, h: 0, box: 1, base: roofAt(c.x).y }; solids.push(b); return b });
   for (const d of L.dormers) { const e = roofAt(d.x).y - 30; solids.push({ x: d.x, y: e, w: 54, h: 30 }); surfs.push({ type: 'gable', x0: d.x - 7, x1: d.x + 61, f: x => e - Math.max(0, 24 * (1 - Math.abs(x - d.x - 27) / 34)) }) }
   for (const p of L.planks) surfs.push({ type: 'plank', x0: p.x - 3, x1: p.x + p.w + 3, f: () => p.y });
+  for (const p of L.balconies) surfs.push({ type: 'plank', x0: p.x - 3, x1: p.x + p.w + 3, f: () => p.y });
+  for (const p of L.fences) { const y = roofAt(p.x).y - p.h; surfs.push({ type: 'plank', x0: p.x - 3, x1: p.x + p.w + 3, f: () => y }) }
   L.bouncers.forEach((b, i) => { const y = roofAt(b.x).y - 23; surfs.push({ type: 'bounce', id: i, x0: b.x - 4, x1: b.x + 44, f: () => y }) });
   L.ropes.forEach((r, i) => { r.at = x => { const u = (x - r.x0) / (r.x1 - r.x0); return r.y0 + (r.y1 - r.y0) * u + r.sag * Math.sin(Math.PI * u) }; surfs.push({ type: 'rope', id: i, x0: r.x0, x1: r.x1, f: r.at }) });
   for (const t of L.towers) { for (const x of [t.x, t.x + t.w - t.wall]) solids.push({ x, y: t.y + 22, w: t.wall, h: t.foot - t.y - 22, brick: 1 }); solids.push({ x: t.x - 4, y: t.y, w: t.w + 8, h: 22 }) }
   const loose = L.loose.map((p, i) => { const f = { type: 'loose', id: i, x0: p.x - 3, x1: p.x + 47, f: () => p.y }; surfs.push(f); return f });
-  const liftX = f => { const l = L.lift; return l.x0 + (l.x1 - l.x0 - l.w) * (.5 - .5 * Math.cos(f * DT / l.period * Math.PI * 2)) };
-  surfs.push({ type: 'lift', x0: 0, x1: 0, f: () => L.lift.y });
+  const liftX = f => { const l = L.lift; if (!l) return 0; return l.x0 + (l.x1 - l.x0 - l.w) * (.5 - .5 * Math.cos(f * DT / l.period * Math.PI * 2)) };
+  if (L.lift) surfs.push({ type: 'lift', x0: 0, x1: 0, f: () => L.lift.y });
 
   // climb: 1 klättrar, 2 glider. grip: ork kvar. wc/ws: nyss vid vägg och på vilken sida. wj: sida för senaste vägghoppet. duck: hur länge katten tryckt sig
   const MOVE = { climb: 0, grip: P.grip, wc: 0, ws: 0, wj: 0, lock: 0, duck: 0, dp: false, paw: 0, hit: false };
-  const create = () => ({ frame: 0, time: 0, x: L.start.x, y: L.start.y, vx: 0, vy: 0, face: 1, ground: true, on: -1, coyote: 0, buf: 0, cut: false, air: 0, drop: 0, inv: 0, stun: 0, hearts: 3, cp: -1, got: L.fish.map(() => false), crows: L.crows.map((c, i) => ({ x: c.x0 + (c.x1 - c.x0) * .5, dir: i % 2 ? 1 : -1, away: 0, y: c.y, vy: 0 })), crates: L.crates.map(c => c.n), loose: L.loose.map(() => 0), gold: L.gold.map(() => false), bell: 0, snack: 0, ...MOVE, won: false, ev: [] });
-  const respawn = s => { const c = s.cp < 0 ? L.start : { x: L.lanterns[s.cp].x, y: roofAt(L.lanterns[s.cp].x).y }; Object.assign(s, { x: c.x, y: c.y, vx: 0, vy: 0, ground: true, on: -1, inv: 90, stun: 0, face: 1, buf: 0, drop: 0, ...MOVE }); s.loose.fill(0) };
+  const create = () => ({ frame: 0, time: 0, x: L.start.x, y: L.start.y, vx: 0, vy: 0, face: 1, ground: true, on: -1, coyote: 0, buf: 0, cut: false, air: 0, drop: 0, inv: 0, stun: 0, hearts: 3, cp: -1, got: L.fish.map(() => false), crows: L.crows.map((c, i) => ({ x: c.x0 + (c.x1 - c.x0) * .5, dir: i % 2 ? 1 : -1, away: 0, y: c.y, vy: 0 })), crates: L.crates.map(c => c.n), loose: L.loose.map(() => 0), gold: L.gold.map(() => false), birds: L.birds.map(() => 0), bell: 0, snack: 0, ...MOVE, won: false, ev: [] });
+  const respawn = s => { const c = s.cp < 0 ? L.start : { x: L.lanterns[s.cp].x, y: roofAt(L.lanterns[s.cp].x).y }; Object.assign(s, { x: c.x, y: c.y, vx: 0, vy: 0, ground: true, on: -1, inv: 90, stun: 0, face: 1, buf: 0, drop: 0, ...MOVE }); s.loose.fill(0); s.birds.fill(0) };
   const hurt = (s, dir) => { s.hearts--; s.ev.push('hurt'); if (s.hearts <= 0) { s.hearts = 3; s.ev.push('retry'); respawn(s); return } s.inv = 90; s.stun = 16; s.vx = dir * 120; s.vy = -187; s.ground = false; s.cut = true; s.duck = 0; s.climb = 0; s.wc = 0 };
 
   // inp: { l, r, d, rush, jump (hålls), press, paw (nytt tryck detta steg) }. opt.no stänger av en teknik, för testerna
   function step(s, inp, opt = {}) {
     s.ev.length = 0; if (s.won) { s.vx = 0; return s }
-    s.frame++; s.time += DT; const lx = liftX(s.frame), ldx = lx - liftX(s.frame - 1), lift = surfs[surfs.length - 1]; lift.x0 = lx - 3; lift.x1 = lx + L.lift.w + 3;
+    s.frame++; s.time += DT; let ldx = 0; if (L.lift) { const lx = liftX(s.frame), lift = surfs[surfs.length - 1]; ldx = lx - liftX(s.frame - 1); lift.x0 = lx - 3; lift.x1 = lx + L.lift.w + 3 }
     if (s.inv) s.inv--; if (s.stun) s.stun--; if (s.drop) s.drop--; if (s.lock) s.lock--; if (s.wc) s.wc--;
     boxes.forEach((b, i) => { b.h = 20 * s.crates[i]; b.y = b.base - b.h });
-    loose.forEach((f, i) => { if (s.loose[i] && ++s.loose[i] > P.looseBack) s.loose[i] = 0; if (s.loose[i] === P.looseT) s.ev.push('drop:' + i); f.x1 = s.loose[i] >= P.looseT ? f.x0 - 1 : f.x0 + 50 }); if (s.bell) s.bell--;
+    loose.forEach((f, i) => { const T = L.loose[i].t || P.looseT; if (s.loose[i] && ++s.loose[i] > P.looseBack) s.loose[i] = 0; if (s.loose[i] === T) s.ev.push('drop:' + i); f.x1 = s.loose[i] >= T ? f.x0 - 1 : f.x0 + 50 }); if (s.bell) s.bell--;
+    s.birds.forEach((t, i) => { if (t) s.birds[i] = t >= P.birdBack ? 0 : t + 1 });
+    const tight = lows.some(b => s.x + HW > b.x && s.x - HW < b.x + b.w && s.y - HH < b.y + b.h && s.y - LOW >= b.y + b.h - .01); // för lågt för att resa sig
     const dir = s.stun ? 0 : s.lock ? -s.ws : (inp.r ? 1 : 0) - (inp.l ? 1 : 0), v0 = Math.abs(s.vx);
     // smyga: nytt tryck nedåt på fast underlag. Släpp efter en stund så blir det språng
-    const low = s.ground && !s.stun && inp.d && (s.duck || !s.dp) && (s.on < 0 || surfs[s.on].type === 'gable'), charged = s.duck >= P.charge && opt.no !== 'leap'; let leap = charged && s.ground && !s.stun && (!inp.d || inp.press); s.duck = low && !leap ? s.duck + 1 : 0; s.dp = !!inp.d; if (s.duck === P.charge && opt.no !== 'leap') s.ev.push('ready'); if (s.duck === 1 && v0 > 150) s.ev.push('glide');
+    const flat = s.duck, low = s.ground && !s.stun && (inp.d && (s.duck || !s.dp) || tight) && (s.on < 0 || surfs[s.on].type === 'gable' || surfs[s.on].type === 'loose' && (s.duck || tight || v0 > 90)), charged = s.duck >= P.charge && opt.no !== 'leap'; let leap = charged && s.ground && !s.stun && !tight && (!inp.d || inp.press); s.duck = low && !leap ? tight && !inp.d ? 1 : v0 > 90 ? Math.min(s.duck + 1, 2) : s.duck + 1 : 0; /* språnget laddas bara när katten smyger, inte i ett glid */ s.dp = !!inp.d; if (s.duck === P.charge && opt.no !== 'leap') s.ev.push('ready'); if (s.duck === 1 && !flat && v0 > 150) s.ev.push('glide');
     const top = s.duck ? P.sneak : !s.ground ? Math.max(P.run, v0) : inp.rush && opt.no !== 'rush' ? P.rush : P.run;
-    if (dir) { s.face = dir; const back = Math.sign(s.vx) === -dir, a = (!s.ground ? P.airAcc : v0 >= P.run && !back ? P.rushAcc : P.acc) * (back ? 1.8 : 1); let v = s.vx + dir * a * DT; if (Math.abs(v) > top) v = Math.sign(v) * (v0 > top ? Math.max(top, v0 - (!s.duck ? P.slip : v0 > 90 ? P.glide : P.fric) * DT) : top); s.vx = v }
-    else if (!s.stun) { const f = (s.duck && v0 > 90 ? P.glide : v0 > P.run && s.ground ? P.slip : P.fric) * (s.ground ? 1 : .35) * DT; s.vx = v0 <= f ? 0 : s.vx - Math.sign(s.vx) * f }
+    if (dir) { s.face = dir; const back = Math.sign(s.vx) === -dir, a = (!s.ground ? P.airAcc : v0 >= P.run && !back ? P.rushAcc : P.acc) * (back ? 1.8 : 1); let v = s.vx + dir * a * DT; if (Math.abs(v) > top) v = Math.sign(v) * (v0 > top ? Math.max(top, v0 - (!s.duck ? P.slip : v0 > 90 && opt.no !== 'glide' ? P.glide : P.fric) * DT) : top); s.vx = v }
+    else if (!s.stun) { const f = (s.duck && v0 > 90 && opt.no !== 'glide' ? P.glide : v0 > P.run && s.ground ? P.slip : P.fric) * (s.ground ? 1 : .35) * DT; s.vx = v0 <= f ? 0 : s.vx - Math.sign(s.vx) * f }
     if (inp.press) s.buf = P.buffer; else if (s.buf) s.buf--;
     s.coyote = s.ground ? P.coyote : Math.max(0, s.coyote - 1);
-    if (s.ground && inp.d && s.on >= 0 && surfs[s.on].type !== 'bounce' && surfs[s.on].type !== 'gable') { s.drop = 12; s.ground = false; s.on = -1; s.coyote = 0; s.y += 2 }
+    if (s.ground && inp.d && s.on >= 0 && surfs[s.on].type !== 'bounce' && surfs[s.on].type !== 'gable' && !(s.duck && surfs[s.on].type === 'loose')) { s.drop = 12; s.ground = false; s.on = -1; s.coyote = 0; s.y += 2 }
     let jumped = false;
     if (leap) { s.vy = -P.leap; s.vx = dir * P.run; s.boost = true; s.buf = 0; s.coyote = 0; s.ground = false; s.on = -1; s.cut = false; jumped = true; s.ev.push('leap') }
-    else if (s.buf && s.coyote && !s.stun) { s.vy = -P.jump; s.buf = 0; s.coyote = 0; s.ground = false; s.on = -1; s.cut = false; jumped = true; s.ev.push('jump') }
+    else if (s.buf && s.coyote && !s.stun && !tight) { s.vy = -P.jump; s.buf = 0; s.coyote = 0; s.ground = false; s.on = -1; s.cut = false; jumped = true; s.ev.push('jump') }
     else if (s.buf && s.wc && !s.ground && !s.stun && s.wj !== s.ws) { s.vy = -P.wallY; s.vx = -s.ws * P.wallX; s.face = -s.ws; s.wj = s.ws; s.wc = 0; s.lock = 9; s.buf = 0; s.cut = false; s.boost = false; jumped = true; s.ev.push('walljump') }
     if (!s.ground) { if (s.vy < 0 && !inp.jump) s.cut = true; const g = s.vy < 0 ? (s.boost ? P.gUp : s.cut ? P.gCut : P.gJump) : P.gDown; s.vy = Math.min(P.maxFall, s.vy + g * DT); if (s.vy >= 0) s.boost = false }
     for (const v of vents) if (s.x > v.x - 2 && s.x < v.x + v.w + 2 && s.y <= v.y + 2 && s.y > v.y - 100) { if (s.ground) { s.ground = false; s.on = -1; s.ev.push('vent') } s.boost = true; s.vy = Math.max(-215, Math.min(s.vy, 60) - (P.gUp + 900) * DT) }
     // sidled
-    const px = s.x, py = s.y, was = s.ground, on = s.on; let wall = 0, lip = null; if (was && on >= 0 && surfs[on].type === 'lift') s.x += ldx;
+    const hh = tight || s.duck ? LOW : HH, px = s.x, py = s.y, was = s.ground, on = s.on; let wall = 0, lip = null; if (was && on >= 0 && surfs[on].type === 'lift') s.x += ldx;
     s.x += s.vx * DT; s.x = Math.max(8, Math.min(L.w - 10, s.x));
-    for (const b of solids) if (s.x + HW > b.x && s.x - HW < b.x + b.w && s.y > b.y + .01 && s.y - HH < b.y + b.h) { if (b.brick && dir && (px <= b.x ? 1 : px >= b.x + b.w ? -1 : 0) === dir) wall = dir; if (!b.box && dir && (dir > 0 ? px <= b.x : px >= b.x + b.w) && s.y - b.y <= P.ledge) lip = b; if (px <= b.x) s.x = b.x - HW; else if (px >= b.x + b.w) s.x = b.x + b.w + HW; else s.x = px < b.x + b.w / 2 ? b.x - HW : b.x + b.w + HW; s.vx = 0 }
+    for (const b of solids) if (s.x + HW > b.x && s.x - HW < b.x + b.w && s.y > b.y + .01 && s.y - hh < b.y + b.h) { if (b.brick && dir && (px <= b.x ? 1 : px >= b.x + b.w ? -1 : 0) === dir) wall = dir; if (!b.box && dir && (dir > 0 ? px <= b.x : px >= b.x + b.w) && s.y - b.y <= P.ledge) lip = b; if (px <= b.x) s.x = b.x - HW; else if (px >= b.x + b.w) s.x = b.x + b.w + HW; else s.x = px < b.x + b.w / 2 ? b.x - HW : b.x + b.w + HW; s.vx = 0 }
     // klättra: håll mot tegel i luften. Orken räcker en stund, sedan glider katten
     const clung = s.climb; s.climb = 0;
     if (wall && !was && !jumped && !s.stun && !s.lock && opt.no !== 'climb') { s.wc = 6; s.ws = wall; if (s.vy > -P.climb && !s.boost) { if (s.grip > 0 && !inp.d) { s.grip--; s.vy = -P.climb; s.climb = 1 } else { s.vy = Math.min(s.vy, P.slide); s.climb = 2 } s.cut = true; if (!clung) s.ev.push('grab') } }
     // kanthugg: fattas bara några pixlar häver sig katten upp över kanten
-    if (lip && !was && !jumped && !s.stun && !inp.d && s.vy >= 0) { s.vy = -Math.sqrt(2 * P.gUp * (s.y - lip.y + 5)); s.boost = true; s.climb = 0; s.ev.push('ledge') }
+    if (lip && opt.no !== 'ledge' && !was && !jumped && !s.stun && !inp.d && s.vy >= 0) { s.vy = -Math.sqrt(2 * P.gUp * (s.y - lip.y + 5)); s.boost = true; s.climb = 0; s.ev.push('ledge') }
     // höjdled
     const fall = Math.max(0, s.vy); s.ground = false; s.on = -1; let ny = was && !jumped ? s.y : s.y + s.vy * DT;
-    if (!was || jumped) for (const b of solids) if (s.x + HW > b.x && s.x - HW < b.x + b.w) { if (s.vy >= 0 && py <= b.y + .01 && ny >= b.y) { ny = b.y; s.ground = true } else if (s.vy < 0 && py - HH >= b.y + b.h && ny - HH < b.y + b.h) { ny = b.y + b.h + HH; s.vy = 0 } }
+    if (!was || jumped) for (const b of solids) if (s.x + HW > b.x && s.x - HW < b.x + b.w) { if (s.vy >= 0 && py <= b.y + .01 && ny >= b.y) { ny = b.y; s.ground = true } else if (s.vy < 0 && py - hh >= b.y + b.h - .01 && ny - hh < b.y + b.h) { ny = b.y + b.h + hh; s.vy = 0 } }
     if (was && !jumped) for (const b of solids) if (s.x + HW > b.x && s.x - HW < b.x + b.w && Math.abs(s.y - b.y) < .5) s.ground = true;
     if (s.vy >= 0 && !jumped) for (let i = 0; i < surfs.length; i++) { const f = surfs[i]; if (s.x < f.x0 || s.x > f.x1 || (s.drop && f.type !== 'gable')) continue; const y1 = f.f(s.x), y0 = f.f(Math.max(f.x0, Math.min(f.x1, px)));
-      if ((was && on === i) || (was && f.type === 'gable' && Math.abs(s.y - y1) < 4) || (!was && py <= y0 + 1.5 && ny >= y1)) { if (f.type === 'bounce') { s.vy = -P.bounce; s.boost = true; s.cut = false; s.ground = false; s.on = -1; ny = y1; s.ev.push('bounce:' + f.id); break } if (!s.ground || y1 <= ny) { ny = y1; s.ground = true; s.on = i } } }
+      if ((was && on === i) || (was && (f.type === 'gable' || f.type === 'loose') && Math.abs(s.y - y1) < 4) || (!was && py <= y0 + 1.5 && ny >= y1)) { if (f.type === 'bounce') { s.vy = -P.bounce; s.boost = true; s.cut = false; s.ground = false; s.on = -1; ny = y1; s.ev.push('bounce:' + f.id); break } if (!s.ground || y1 <= ny) { ny = y1; s.ground = true; s.on = i } } }
     s.y = ny; if (s.ground) { if (!was && fall > 60) s.ev.push(fall > 250 ? 'thud' : 'land'); s.vy = 0; s.boost = false; s.air = 0; s.grip = P.grip; s.wj = 0; s.wc = 0; s.climb = 0 } else s.air++;
     if (s.ground && s.on >= 0 && surfs[s.on].type === 'loose' && !s.loose[surfs[s.on].id]) { s.loose[surfs[s.on].id] = 1; s.ev.push('loose:' + surfs[s.on].id) }
     // tasslag: träffar en skata eller en låda framför nosen
@@ -74,18 +81,20 @@ const SIM = (() => {
     // fiskar, lyktor, mål
     L.fish.forEach((f, i) => { if (!s.got[i] && (f[2] === undefined || !s.crates[f[2]]) && Math.abs(f[0] - s.x) < 13 && Math.abs(f[1] - (s.y - 11)) < 15) { s.got[i] = true; s.snack = Math.min(P.snack, s.snack + 1); s.ev.push('fish:' + i) } });
     if (s.snack >= P.snack && s.hearts < 3) { s.snack = 0; s.hearts++; s.ev.push('heart') }
-    L.gold.forEach((f, i) => { if (!s.gold[i] && Math.abs(f[0] - s.x) < 13 && Math.abs(f[1] - (s.y - 11)) < 15) { s.gold[i] = true; s.ev.push('gold:' + i) } });
+    L.gold.forEach((f, i) => { if (!s.gold[i] && (f[2] === undefined || !s.crates[f[2]]) && Math.abs(f[0] - s.x) < 13 && Math.abs(f[1] - (s.y - 11)) < 15) { s.gold[i] = true; s.ev.push('gold:' + i) } });
     L.bells.forEach((b, i) => { if (Math.abs(b.x - s.x) < 15 && Math.abs(b.y - (s.y - 14)) < 18) { if (!s.bell) s.ev.push('bell:' + i); s.bell = 40 } });
     L.lanterns.forEach((c, i) => { if (i > s.cp && Math.abs(c.x - s.x) < 14 && Math.abs(s.y - roofAt(c.x).y) < 40) { s.cp = i; s.hearts = 3; s.ev.push('lantern:' + i) } });
     if (s.x > L.goalX && s.ground) { s.won = true; s.vx = 0; s.ev.push('win'); return s }
-    // kråkor
-    if (!opt.noCrows) s.crows.forEach((c, i) => { const d = L.crows[i]; if (c.away) { c.away++; c.x += c.dir * 2; c.y -= 1.6; return }
-      c.x += c.dir * 42 * DT; if (c.x > d.x1) c.dir = -1; if (c.x < d.x0) c.dir = 1; c.y = d.y + Math.sin((s.frame + i * 40) / 14) * 4;
+    // skator på stället: trampa på dem för att studsa vidare
+    if (opt.no !== 'stomp') L.birds.forEach((b, i) => { if (!s.birds[i] && s.vy > 30 && Math.abs(b[0] - s.x) < 18 && s.y > b[1] - 6 && s.y < b[1] + 8) { s.birds[i] = 1; s.vy = inp.jump ? -P.stompHi : -260; s.grip = P.grip; s.wj = 0; s.boost = true; s.ground = false; s.ev.push('hop:' + i) } });
+    // skator och igelkottar som går fram och tillbaka. Igelkotten sticks om man hoppar på den
+    if (!opt.noCrows) s.crows.forEach((c, i) => { const d = L.crows[i]; if (c.away) { c.away++; if (d.hog) c.x += c.dir * Math.max(0, 3.4 - c.away / 30); else { c.x += c.dir * 2; c.y -= 1.6 } return }
+      c.x += c.dir * (d.hog ? 20 : 42) * DT; if (c.x > d.x1) c.dir = -1; if (c.x < d.x0) c.dir = 1; c.y = d.hog ? d.y : d.y + Math.sin((s.frame + i * 40) / 14) * 4;
       if (s.duck && Math.abs(s.vx) > 110 && Math.abs(c.x - s.x) < 22 && Math.abs(c.y - s.y + 12) < 18) { c.away = 1; c.dir = Math.sign(s.vx); s.ev.push('swat:' + i); return }
-      if (Math.abs(c.x - s.x) < 13 && s.y > c.y - 6 && s.y - (s.duck ? 6 : HH) < c.y + 5) { if (s.vy > 30 && s.y < c.y + 5) { c.away = 1; s.vy = inp.jump ? -P.stompHi : -260; s.grip = P.grip; s.wj = 0; s.boost = true; s.ground = false; s.ev.push('stomp:' + i) } else if (!s.inv) hurt(s, s.x < c.x ? -1 : 1) } });
-    if (s.y > L.h + 40) { s.hearts--; s.ev.push('fall'); if (s.hearts <= 0) { s.hearts = 3; s.ev.push('retry') } respawn(s) }
+      if (Math.abs(c.x - s.x) < 13 && s.y > c.y - 6 && s.y - (s.duck ? 6 : HH) < c.y + 5) { if (!d.hog && s.vy > 30 && s.y < c.y + 5) { c.away = 1; s.vy = inp.jump ? -P.stompHi : -260; s.grip = P.grip; s.wj = 0; s.boost = true; s.ground = false; s.ev.push('stomp:' + i) } else if (!s.inv) hurt(s, s.x < c.x ? -1 : 1) } });
+    if (s.y > floorAt(s.x) + 40) { s.hearts--; s.ev.push('fall'); if (s.hearts <= 0) { s.hearts = 3; s.ev.push('retry') } respawn(s) }
     return s;
   }
-  return { L, P, step, create, liftX, roofAt, vents, surfs };
-})();
-if (typeof module !== 'undefined') module.exports = SIM;
+  return { L, P, step, create, liftX, roofAt, floorAt, vents, surfs };
+};
+if (typeof module !== 'undefined') module.exports = makeSim;
