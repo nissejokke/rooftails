@@ -137,6 +137,46 @@ const BANA3 = {
     { x0: 20, x1: 180, k: 'carry' }, { x0: 300, x1: 460, k: 'crab', crow: 0 }, { x0: 490, x1: 580, k: 'flutter' }, { x0: 1060, x1: 1180, k: 'gull', crow: 1 }, { x0: 1200, x1: 1300, k: 'wide' }, { x0: 1600, x1: 1690, k: 'buoy' }, { x0: 2615, x1: 2700, k: 'swing' }, { x0: 3400, x1: 3500, k: 'wind' }, { x0: 4290, x1: 4360, k: 'mom' },
   ],
 };
-const LEVELS = [BANA1, BANA2, BANA3];
-for (const L of LEVELS) for (const k of ['streets', 'balconies', 'lows', 'cans', 'fences', 'lamps', 'stacks', 'planks', 'towers', 'bells', 'birds', 'boats', 'buoys', 'swings', 'winds', 'lessons']) L[k] = L[k] || [];
+// Bana 4: tåget hem, från förmiddag till skymning. Tåget står still i banans koordinater, det är landskapet som rör sig.
+// gusts: fartvind i takt (samma takt för alla), håll nedåt så griper klorna tag. tunnels: sätter igång när katten passerar x och sveper förbi framifrån; y är takets underkant
+const BANA4 = {
+  id: 4, name: 'Tåget hem', tid: 'takasar-tid-b4-1', home: 'Äntligen hemma!', train: 1, track: 296,
+  art: { sky: 'sky', city1: 'city1', city2: 'city2', city3: 'city3', level: 'level4', cat: 'cat', items: 'items' },
+  look: { bird: '#4a5a70', line: '#3a3350', cable: '#3a3350', smoke: ['#c9b8cc', '#f4ecec'] },
+  w: 4814, h: 330, start: { x: 60, y: 230 }, goalX: 4690, stop: 4440,
+  roofs: [{ x: 4500, w: 330, y: 190 }],
+  streets: [ // vagnarnas tak och golv, t = tjocklek
+    { x: -40, w: 300, y: 230, t: 44, kind: 'cont', c: 0 }, { x: 310, w: 330, y: 230, t: 44, kind: 'cont', c: 1 }, { x: 696, w: 254, y: 264, t: 10, kind: 'flat' }, { x: 1006, w: 284, y: 230, t: 44, kind: 'cont', c: 2 },
+    { x: 1345, w: 355, y: 266, t: 10, kind: 'hay' }, { x: 1756, w: 254, y: 230, t: 44, kind: 'cattle' },
+    { x: 2066, w: 334, y: 230, t: 44, kind: 'pass' }, { x: 2452, w: 368, y: 230, t: 44, kind: 'diner' }, { x: 2876, w: 364, y: 230, t: 44, kind: 'pass' },
+    { x: 3300, w: 220, y: 230, t: 44, kind: 'mail' }, { x: 3702, w: 210, y: 230, t: 44, kind: 'mail' }, { x: 4016, w: 124, y: 240, t: 34, kind: 'tender' }, { x: 4168, w: 84, y: 206, t: 68, kind: 'cab' }, { x: 4252, w: 186, y: 236, t: 38, kind: 'boiler' },
+  ],
+  cans: [
+    { x: 312, w: 10, h: 12, kind: 'stop' }, { x: 738, w: 132, h: 20, kind: 'logs' }, { x: 758, w: 92, h: 40, kind: 'logs' }, { x: 1008, w: 10, h: 12, kind: 'stop' },
+    { x: 1345, w: 8, h: 30, kind: 'plank' }, { x: 1692, w: 8, h: 30, kind: 'plank' }, { x: 3302, w: 10, h: 12, kind: 'stop' }, { x: 3704, w: 10, h: 12, kind: 'stop' }, { x: 4046, w: 64, h: 12, kind: 'coal' }, { x: 4300, w: 22, h: 10, kind: 'dome' },
+  ],
+  gusts: [{ x0: 330, x1: 650 }, { x0: 1000, x1: 1300 }, { x0: 3296, x1: 3560 }, { x0: 3690, x1: 3920 }],
+  tunnels: [{ x: 2110, y: 216, len: 470 }, { x: 2930, y: 216, len: 520 }],
+  swings: [{ x0: 3530, x1: 3692, w: 58, y: 240, arc: 0, period: 5 }],          // lös dressin mellan två vagnar
+  crates: [{ x: 900, n: 2 }, { x: 1420, n: 2 }],
+  bouncers: [{ x: 1500, w: 36 }, { x: 1600, w: 36 }],                          // höbalar
+  chimneys: [{ x: 2700, w: 26, h: 24, vent: 1 }, { x: 4392, w: 24, h: 30, vent: 1 }],
+  gold: [[804, 150], [1640, 120], [2713, 96]],                                 // gömda: över timret, högt över höet, i ångan från restaurangvagnen
+  loose: [], ropes: [], dormers: [], birds: [],
+  lanterns: [{ x: 240 }, { x: 716 }, { x: 1046 }, { x: 1374 }, { x: 1786 }, { x: 2096 }, { x: 2484 }, { x: 2904 }, { x: 3334 }, { x: 3736 }, { x: 4206 }],
+  crows: [{ x0: 1900, x1: 1900, y: 210, man: 1, ph: 0 }, { x0: 2340, x1: 2340, y: 210, man: 1, ph: 150 }, { x0: 2590, x1: 2590, y: 210, man: 1, ph: 60 }, { x0: 3170, x1: 3170, y: 210, man: 1, ph: 200 }, { x0: 3830, x1: 3830, y: 210, man: 1, ph: 160 }],
+  pigeons: [{ x: 150, n: 2 }, { x: 1450, n: 3, hen: 1 }, { x: 1560, n: 2, hen: 1 }, { x: 1665, n: 3, hen: 1 }, { x: 4560, n: 3 }],
+  antennas: [],
+  fish: [
+    [110, 212], [170, 212], [285, 184], [380, 212], [440, 212], [500, 212], [560, 212], [668, 194], [718, 246], [772, 226], [804, 204], [836, 204], [905, 253, 0], [978, 208],
+    [1090, 212], [1150, 212], [1210, 212], [1268, 212], [1318, 194], [1398, 248], [1425, 255, 1], [1520, 200], [1520, 170], [1570, 248], [1620, 200], [1620, 160], [1728, 196], [1830, 212], [1870, 212], [1960, 212],
+    [2038, 186], [2130, 212], [2210, 216], [2250, 216], [2290, 216], [2426, 188], [2530, 212], [2640, 212], [2713, 176], [2713, 146], [2713, 120], [2790, 190], [2848, 188],
+    [2980, 216], [3020, 216], [3060, 216], [3100, 216], [3270, 186], [3390, 212], [3440, 212], [3490, 212], [3610, 214], [3610, 190], [3780, 212], [3880, 212], [3950, 186], [3978, 190], [4078, 210], [4154, 190], [4230, 188], [4311, 208], [4350, 218], [4404, 150], [4404, 120], [4450, 110], [4476, 118], [4570, 172], [4620, 172],
+  ],
+  tips: [
+    { x0: 20, x1: 180, k: 'board' }, { x0: 300, x1: 560, k: 'hold' }, { x0: 1350, x1: 1480, k: 'hay' }, { x0: 1780, x1: 1890, k: 'man', crow: 0 }, { x0: 2100, x1: 2260, k: 'dark' }, { x0: 2625, x1: 2690, k: 'steam' }, { x0: 3440, x1: 3518, k: 'cart' }, { x0: 3850, x1: 3910, k: 'gap' }, { x0: 4255, x1: 4390, k: 'home' },
+  ],
+};
+const LEVELS = [BANA1, BANA2, BANA3, BANA4];
+for (const L of LEVELS) for (const k of ['streets', 'balconies', 'lows', 'cans', 'fences', 'lamps', 'stacks', 'planks', 'towers', 'bells', 'birds', 'boats', 'buoys', 'swings', 'winds', 'lessons', 'gusts', 'tunnels']) L[k] = L[k] || [];
 if (typeof module !== 'undefined') module.exports = LEVELS;

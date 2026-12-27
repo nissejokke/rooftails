@@ -79,6 +79,7 @@ function harbor(b, LV) { const H = LV.h;
     if (c.kind === 'fish') { b.rect(c.x, y + 4, c.w, c.h - 4, HULL[3]); b.rect(c.x, y + 4, c.w, 2, HULL[5]); b.rect(c.x, y + 13, c.w, 1, HULL[4]); b.rect(c.x + c.w - 2, y + 4, 2, c.h - 4, HULL[5]); for (let i = 1; i < c.w - 2; i += 3) b.rect(c.x + i, y + (i % 2 ? 0 : 1), 3, 4, i % 4 ? HULL[6] : '#8fd0d8'); b.rect(c.x + 8, y + 9, 12, 2, HULL[4]) } }
   for (const v of LV.lows) { for (const X of [v.x + 6, v.x + v.w - 8]) b.line(X, v.y, v.x + v.w / 2, 226, STONE[0]); b.rect(v.x + v.w / 2 - 4, 210, 8, 18, STEEL[1]); box(b, v.x, v.y, v.w, v.h, BOX[0]) }
   { const x = LV.goalX + 44, y = roofOf(LV, LV.goalX), q = rng(4); for (let i = 0; i < 150; i++) { const a = q() * 44, d = Math.sin(a / 44 * Math.PI) * 13, Y = y - 13 + q() * d + (13 - d) * .3; b.line(x + a, Y, x + a + 5 - q() * 10, Y + 3 - q() * 5, PLANK[q() * 4 | 0]) } for (let a = 0; a < 44; a++) b.px(x + a, y - 13 + (hash(a, 1) * 2 | 0), PLANK[4]) } }
+const { train, land } = require('./bake4'), colours = b => { const o = new Set(); for (let i = 0; i < b.a.length; i++) if (b.a[i]) o.add(hx([b.d[i * 3], b.d[i * 3 + 1], b.d[i * 3 + 2]])); return o }; land();
 const roofOf = (LV, x) => [...LV.roofs, ...LV.streets].find(r => x >= r.x && x < r.x + r.w).y;
 // ---- gränden: gårdshusen bakom, gatan och allt som står där
 const GLYPH = { F: ['11111', '1', '1', '1111', '1', '1', '1'], I: ['111', '010', '010', '010', '010', '010', '111'], S: ['01111', '1', '1', '0111', '00001', '00001', '1111'], K: ['10001', '1001', '101', '11', '101', '1001', '10001'], M: ['10001', '11011', '10101', '10101', '10001', '10001', '10001'], H: ['10001', '10001', '10001', '11111', '10001', '10001', '10001'], A: ['0111', '10001', '10001', '11111', '10001', '10001', '10001'], N: ['10001', '11001', '11001', '10101', '10011', '10011', '10001'], J: ['00111', '0001', '0001', '0001', '0001', '1001', '011'], Ö: ['0101', '', '0111', '10001', '10001', '10001', '10001', '10001', '0111'], L: ['1', '1', '1', '1', '1', '1', '11111'] };
@@ -121,7 +122,7 @@ for (const LV of LEVELS) { const b = new Buf(LV.w, LV.h);
   const brick = (x, y, w, h, up = 0) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const row = j / 4 | 0, o = (i + (row & 1 ? 4 : 0)) % 8; let v = 2 + (i > w - 4 ? 2.2 : i > w - 8 ? .8 : i < 3 ? -1 : 0) + (hash((i + (row & 1 ? 4 : 0)) / 8 | 0, row, x) - .5) * 1.5 + up - (j > 70 && !up ? (j - 70) / 40 : 0); if (j % 4 === 3 || o === 7) v -= 1.2; b.px(x + i, y + j, T[clamp(Math.round(v), 0, 6)]) } };
   const cap = (x, y, w) => { b.rect(x - 3, y, w + 6, 5, T[2]); b.rect(x - 3, y, w + 6, 1, T[5]); b.rect(x + w - 2, y, 5, 4, T[5]); b.rect(x + w + 2, y, 1, 4, T[6]); b.rect(x - 3, y + 4, w + 6, 1, T[0]) };
   const roofAt = x => [...LV.roofs, ...LV.streets].find(r => x >= r.x && x < r.x + r.w), lift = LV.lift;
-  if (LV.harbor) harbor(b, LV); else if (LV.streets.length) alley(b, LV);
+  if (LV.train) train(b, LV); else if (LV.harbor) harbor(b, LV); else if (LV.streets.length) alley(b, LV);
   LV.roofs.forEach((r, n) => { const RY = r.y, fy = RY + 47;
     // fasad
     const wall = [['#46234c', '#552a55', '#341a3f'], ['#4a2350', '#5b2c62', '#341a3f'], ['#552545', '#6b3358', '#341a3f']][n % 3], q = rng(n + 60);
@@ -146,7 +147,7 @@ for (const LV of LEVELS) { const b = new Buf(LV.w, LV.h);
   // fristående skorstenar
   for (const s of LV.stacks) { brick(s.x, s.y + 4, s.w, LV.h - s.y); cap(s.x, s.y, s.w); b.rect(s.x - 1, s.y + 34, s.w + 2, 3, T[2]); b.rect(s.x - 1, s.y + 34, s.w + 2, 1, T[4]) }
   // skorstenar på tak
-  for (const c of LV.chimneys) { const y = roofAt(c.x).y; brick(c.x, y - c.h + 4, c.w, c.h + 6); cap(c.x, y - c.h, c.w); for (let i = -2; i < c.w + 2; i++) b.px(c.x + i, y + 9 + (i % 5 === 0 ? 1 : 0), T[0]);
+  if (!LV.train) for (const c of LV.chimneys) { const y = roofAt(c.x).y; brick(c.x, y - c.h + 4, c.w, c.h + 6); cap(c.x, y - c.h, c.w); for (let i = -2; i < c.w + 2; i++) b.px(c.x + i, y + 9 + (i % 5 === 0 ? 1 : 0), T[0]);
     if (c.vent) { b.rect(c.x + 3, y - c.h, c.w - 6, 2, '#1f1233'); for (let i = 4; i < c.w - 4; i += 4) b.rect(c.x + i, y - c.h, 1, 2, '#ffae7d') } }
   // takkupor
   for (const d of LV.dormers) { const dx = d.x, dy = roofAt(d.x).y - 34;
@@ -172,7 +173,7 @@ for (const LV of LEVELS) { const b = new Buf(LV.w, LV.h);
     b.rect(x + 41, y - 2, 27, 2, T[1]); b.rect(x + 46, y - 7, 16, 5, '#ff5a72'); b.rect(x + 46, y - 7, 16, 1, '#ffd0c8'); b.rect(x + 48, y - 9, 12, 2, '#8fd0d8') }
   for (const p of LV.balconies) balcony(b, p); for (const q of LV.lows) if (q.kind === 'neon') neon(b, q, roofAt, LV.roofs);
   if (LV.harbor) { for (const [i, ch] of [...'HAMN'].entries()) { if (!i) { b.rect(3306, 322, 142, 38, '#3a3350'); b.rect(3308, 324, 138, 34, HULL[4]); b.rect(3308, 324, 138, 1, HULL[5]) } write(b, ch, 3322 + i * 30, 327, 4, HULL[6], '#fffdf0') } shift(b, DAWN); save(b, LV.art.level + '.png', palD); const k = new Buf(480, 270); for (let y = 60; y < 270; y++) for (let x = 0; x < 480; x++) if (b.a[(y - 60) * b.w + LV.w - 480 + x]) k.px(x, y, b.get(LV.w - 480 + x, y - 60)); save(k, 'scen4.png', palD) }
-  else if (LV.night) { night(b); save(b, LV.art.level + '.png', palN) } else { save(b, 'level.png');
+  else if (LV.train) save(b, LV.art.level + '.png', [...new Set([...pal, ...colours(b)])]); else if (LV.night) { night(b); save(b, LV.art.level + '.png', palN) } else { save(b, 'level.png');
     const k = new Buf(480, 270); for (let y = 0; y < 270; y++) for (let x = 0; x < 480; x++) if (b.a[(y + 30) * b.w + LV.w - 1 - x]) k.px(x, y, b.get(LV.w - 1 - x, y + 30)); save(k, 'scen.png'); save(shift(k.clone(), DAWN), 'scen3.png', palD); save(night(k), 'scen2.png', palN) } } // hemma, spegelvänt, för mellanakten
 // ---- katten: rad per rörelse, 12 rutor. Rad 0-11 åt höger, 12-23 samma med ljuset speglat
 const ROWS = ['sit', 'walk', 'run', 'jump', 'fall', 'sleep', 'stretch', 'stand', 'climb', 'duck', 'paw', 'rush'], LOW = ['crawl', 'slide', 'lowpaw'], N = 12, /* låga poser: höger och vänster radvis efter de andra */ sheet = (style, n, name, p) => { const o = new Buf(64 * N, 48 * n); for (let r = 0; r < n; r++) for (let f = 0; f < N; f++) { const s = r < 12 || r > 23 && r % 2 === 0 ? style : { ...style, rimDir: [-1, -1], light: [-.55, -.6, .55] }; const c = cat(r > 23 ? LOW[r - 24 >> 1] : ROWS[r % 12], f / N, s); o.blit(c, f * 64, r * 48) } save(o, name, p) };
