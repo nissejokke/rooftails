@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<title>Takåsar – kattspel</title>
+<meta name="claude:search" content="Takåsar, ett litet plattformsspel i pixelgrafik där en orange katt springer över stadens tak i solnedgången. Spelaren hoppar mellan skorstenar, tvättlinor och takkupor, samlar fiskar, undviker kråkor och hittar hem. Spelbar provbana med tangentbord eller pekskärm.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#17113a;color:#fff3d2;font:16px/1.45 Figtree,system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden;touch-action:manipulation}
+#stage{flex:1;min-height:0;display:grid;place-items:center}
+#screen{position:relative;overflow:hidden;background:#241a52}
+canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
+button{font:600 18px/1 'Pixelify Sans',Figtree,sans-serif;color:#24102e;background:#ffb75c;border:0;box-shadow:inset 0 -4px 0 #cf5f2c;min-height:44px;padding:10px 20px 14px;cursor:pointer}
+button:hover{background:#ffd98a}button:active{box-shadow:none}button:disabled{background:#853a88;color:#fff3d2;box-shadow:none}
+button:focus-visible{outline:3px solid #fff3d2;outline-offset:3px}
+.panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(var(--u)*6);padding:0 calc(var(--u)*16)}
+.panel[hidden],button[hidden]{display:none}
+#title{justify-content:flex-start;padding-top:calc(var(--u)*17)}
+h1,h2{margin:0;font:600 calc(var(--u)*34)/.95 'Pixelify Sans',Figtree,sans-serif;color:#fff3d2;text-shadow:calc(var(--u)*1) calc(var(--u)*1.5) 0 #24102e}
+h2{font-size:calc(var(--u)*22)}
+.panel p{margin:0;max-width:34ch;font-size:clamp(14px,calc(var(--u)*7),20px);text-shadow:0 1px 0 #24102e,0 0 6px #24102e}
+#pause,#win{background:rgba(23,17,58,.78)}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.alt{background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}.alt:hover{background:#853a88}
+dl{margin:0;display:flex;gap:calc(var(--u)*16);font-size:clamp(14px,calc(var(--u)*6.5),18px)}
+dt{color:#ffd098}dd{margin:0;font:600 calc(var(--u)*14)/1.1 'Pixelify Sans',Figtree,sans-serif}
+#tools{position:absolute;top:calc(var(--u)*5);right:calc(var(--u)*5);display:flex;gap:6px}
+#tools button{font-size:15px;padding:8px 12px;background:rgba(36,16,46,.72);color:#fff3d2;box-shadow:none}#tools button:hover{background:#5b2c7c}
+#say{position:absolute;left:50%;bottom:calc(var(--u)*9);transform:translateX(-50%);margin:0;padding:6px 14px;background:rgba(36,16,46,.86);font-size:clamp(14px,calc(var(--u)*6),18px);text-align:center;width:max-content;max-width:92%;opacity:0;transition:opacity .25s}
+#say.on{opacity:1}
+#keys{margin:0;padding:10px 16px 14px;text-align:center;font-size:15px;color:#ffd098}
+kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:4px 7px;box-shadow:inset 0 -2px 0 #24102e;white-space:nowrap}
+#keys span{white-space:nowrap;margin:0 9px;display:inline-block;padding:3px 0}
+#pads{display:none}
+@media (pointer:coarse){#keys{display:none}#pads{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 22px;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}#pads.on{visibility:visible}#pads div{display:flex;gap:8px}#pads button{min-width:60px;min-height:60px;padding:8px;touch-action:none;background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}#pads button.down{background:#853a88}#pads [data-k=j]{min-width:84px;background:#ffb75c;color:#24102e;box-shadow:inset 0 -4px 0 #cf5f2c}#pads svg{display:block;margin:auto}}
+@media (pointer:coarse) and (orientation:landscape) and (max-height:500px){#pads{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;pointer-events:none;opacity:.8}#pads button{pointer-events:auto}}
+@media (max-width:640px){#title p{max-width:26ch}#title{padding-top:calc(var(--u)*10);gap:calc(var(--u)*3)}#start{position:absolute;left:calc(var(--u)*16);bottom:calc(var(--u)*7)}.panel{gap:8px}#win dl{gap:24px}dd{font-size:18px}#win p{max-width:none}#win #wbest{display:none}}
+@media (prefers-reduced-motion:reduce){#say{transition:none}}
+</style>
+</head>
+<body>
+<main id="stage"><div id="screen">
+<canvas id="game" width="480" height="270" role="img" aria-label="Spelplanen: en orange katt på taken i solnedgången"></canvas>
+<section class="panel" id="title"><h1>Takåsar</h1><p>Spring över taken, samla fiskar och hitta hem.</p><button id="start" disabled>Laddar</button></section>
+<section class="panel" id="pause" hidden><h2>Paus</h2><div class="row"><button id="resume">Fortsätt</button><button id="restart" class="alt">Börja om</button></div></section>
+<section class="panel" id="win" hidden><h2>Hemma igen</h2><p id="wline"></p><dl><div><dt>Fiskar</dt><dd id="wfish"></dd></div><div><dt>Tid</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><button id="again">Spela igen</button></section>
+<div id="tools"><button id="bsound" aria-pressed="true">Ljud på</button><button id="bpause" hidden>Paus</button></div>
+<p id="say" role="status"></p>
+</div></main>
+<p id="keys"><span><kbd>←</kbd> <kbd>→</kbd> gå</span><span><kbd>Mellanslag</kbd> hoppa, håll för högre</span><span><kbd>↓</kbd> släpp taget om linan</span><span><kbd>E</kbd> jama</span><span><kbd>P</kbd> paus</span></p>
+<div id="pads"><div><button data-k="l" aria-label="Vänster"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z"/></svg></button><button data-k="r" aria-label="Höger"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1H2v8h2V8h1V7h1V6h1V4H6V3H5V2H4z"/></svg></button></div><div><button data-k="m">Mjau</button><button data-k="j">Hoppa</button></div></div>
+<script src="level.js"></script>
+<script src="sim.js"></script>
+<script src="audio.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
