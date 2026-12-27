@@ -39,7 +39,7 @@ const LEVEL = {
   ],
   // tips visas när katten kommer in mellan x0 och x1
   tips: [
-    { x0: 215, x1: 300, k: 'paw', crate: 0 }, { x0: 2095, x1: 2165, k: 'loose' }, { x0: 2745, x1: 2860, k: 'bell' }, { x0: 3120, x1: 3226, k: 'climb' }, { x0: 3280, x1: 3420, k: 'rush' }, { x0: 3890, x1: 4005, k: 'leap' },
+    { x0: 215, x1: 300, k: 'paw', crate: 0 }, { x0: 1175, x1: 1300, k: 'stomp', crow: 0 }, { x0: 2095, x1: 2165, k: 'loose' }, { x0: 2745, x1: 2860, k: 'bell' }, { x0: 2870, x1: 3060, k: 'glide', crow: 2 }, { x0: 3120, x1: 3226, k: 'climb' }, { x0: 3280, x1: 3420, k: 'rush' }, { x0: 3890, x1: 4005, k: 'leap' },
   ],
 };
 if (typeof module !== 'undefined') module.exports = LEVEL;
