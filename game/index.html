@@ -18,7 +18,7 @@ button{font:400 23px/1 'Jersey 10',Figtree,sans-serif;color:#24102e;background:#
 button:hover{background:#ffd98a}button:active{box-shadow:none}button:disabled{background:#853a88;color:#fff3d2;box-shadow:none}
 button:focus-visible{outline:3px solid #fff3d2;outline-offset:3px}
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(var(--u)*6);padding:0 calc(var(--u)*16)}
-.panel[hidden],button[hidden]{display:none}
+.panel[hidden],button[hidden],#go[hidden],#levels[hidden]{display:none!important}
 #title{justify-content:flex-start;padding-top:calc(var(--u)*17)}
 h1,h2{margin:0;font:400 calc(var(--u)*44)/.8 'Jersey 10',Figtree,sans-serif;color:#fff3d2;text-shadow:calc(var(--u)*1) calc(var(--u)*1.5) 0 #24102e}
 h2{font-size:calc(var(--u)*28)}
@@ -46,7 +46,7 @@ kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:
 <body>
 <main id="stage"><div id="screen">
 <canvas id="game" width="480" height="270" role="img" aria-label="The game: an orange cat on the rooftops at sunset"></canvas>
-<section class="panel" id="title"><h1>Rooftails</h1><p>Race over the rooftops, collect fish and find your way home.</p><div id="levels"><div class="row"><button id="start" disabled>Loading</button><button id="start2" disabled><span>Level </span>2: Moonlight</button><button id="start3" disabled><span>Level </span>3: Dawn</button><button id="start4" disabled><span>Level </span>4: Train Home</button><button id="start5" disabled><span>Level </span>5: Clock Tower</button></div><div class="row"><button id="story" class="alt" disabled><span>Cutscene</span><b>Scene</b> 1</button><button id="story2" class="alt" disabled><span>Cutscene</span><b>Scene</b> 2</button><button id="story3" class="alt" disabled><span>Cutscene</span><b>Scene</b> 3</button><button id="story4" class="alt" disabled><span>Cutscene</span><b>Scene</b> 4</button></div></div></section>
+<section class="panel" id="title"><h1>Rooftails</h1><p>Race over the rooftops, collect fish and find your way home.</p><div class="row" id="go"><button id="cont" hidden>Continue</button><button id="new" disabled>Loading</button></div><div id="levels" hidden><div class="row"><button id="start" disabled><span>Level </span>1: Dusk</button><button id="start2" disabled><span>Level </span>2: Moonlight</button><button id="start3" disabled><span>Level </span>3: Dawn</button><button id="start4" disabled><span>Level </span>4: Train Home</button><button id="start5" disabled><span>Level </span>5: Clock Tower</button></div><div class="row"><button id="story" class="alt" disabled><span>Cutscene</span><b>Scene</b> 1</button><button id="story2" class="alt" disabled><span>Cutscene</span><b>Scene</b> 2</button><button id="story3" class="alt" disabled><span>Cutscene</span><b>Scene</b> 3</button><button id="story4" class="alt" disabled><span>Cutscene</span><b>Scene</b> 4</button></div></div></section>
 <section class="panel" id="pause" hidden><h2>Paused</h2><div class="row"><button id="resume">Resume</button><button id="restart" class="alt">Restart</button><button id="menu" class="alt">Main menu</button></div></section>
 <section class="panel" id="win" hidden><h2 id="whead">Home again</h2><p id="wline"></p><dl><div><dt>Fish</dt><dd id="wfish"></dd></div><div><dt>Golden fish</dt><dd id="wgold"></dd></div><div><dt>Time</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><div class="row"><button id="next">Next level</button><button id="again">Play again</button><button id="wmenu" class="alt">Main menu</button></div></section>
 <section class="panel" id="scene" hidden><button id="skip" class="alt">Skip</button></section>
@@ -57,6 +57,7 @@ kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:
 <div id="pads"><div class="side"><button data-k="m">Meow</button><button data-k="d">Sneak</button><button data-k="l" aria-label="Left"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z"/></svg></button><button data-k="r" aria-label="Right"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1H2v8h2V8h1V7h1V6h1V4H6V3H5V2H4z"/></svg></button></div><div class="side"><button data-k="f" aria-pressed="false">Dash</button><button data-k="x">Paw</button><button data-k="j">Jump</button></div></div>
 <script src="level.js"></script>
 <script src="sim.js"></script>
+<script src="save.js"></script>
 <script src="song.js"></script>
 <script src="audio.js"></script>
 <script src="klocka.js"></script>
