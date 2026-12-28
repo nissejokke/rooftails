@@ -117,9 +117,9 @@ const MUSIC = (() => {
   // basens gång: varje ny baston läggs så nära den förra som möjligt, så att trappor låter som trappor
   const steer = (chs, mid) => { let r = mid; const far = m => Math.abs(m - r) + Math.max(0, m - 46) * .4; return chs.map(cs => cs.map(c => { let b = 0; for (let m = 33; m <= 53; m++) if (m % 12 === c.bass && (!b || far(m) < far(b))) b = m; return r = b })) };
   // hela låten som en lista per sextondel: { i instrument, k stämma, m ton, d längd, v styrka, from täthet, c ackordtoner }
-  const compile = (S0, calm) => { const C = calm && S0.calm || {}, S = { ...S0, ...C }, steps = [], parts = {}, B = S.bar, F = S.from; let at = 0;
+  const compile = (S0, calm) => { const C = calm && S0.calm || {}, S = { ...S0, ...C }, steps = [], parts = {}, form = [], B = S.bar, F = S.from; let at = 0;
     const put = (t, k, i, m, d, v, c) => { const e = { i, k, m, d, v }; if (c) e.c = c; if (F) e.from = calm ? 0 : (k === 'd' ? (F.d || {})[i] : F[k]) || 0; (steps[t] = steps[t] || []).push(e) };
-    for (const f of S.form) { const [name, voices] = f.split(':'), P = S[name], own = q => C[q] || P[q] || S[q], M = parts[name] = parts[name] || { ch: P.ch.split(' ').map(c => c.split('/').map(chord)), mel: melody(P.mel, B), mot: P.mot ? melody(P.mot, B) : [] }, has = c => voices.includes(c);
+    for (const f of S.form) { const [name, voices] = f.split(':'), P = S[name]; form.push([name, at]); const own = q => C[q] || P[q] || S[q], M = parts[name] = parts[name] || { ch: P.ch.split(' ').map(c => c.split('/').map(chord)), mel: melody(P.mel, B), mot: P.mot ? melody(P.mot, B) : [] }, has = c => voices.includes(c);
       if (M.ch.length !== M.mel.length || P.mot && M.mot.length !== M.ch.length) throw new Error('olika många takter i ' + name); M.bass = M.bass || steer(M.ch, S.mid || 45);
       const lead = own('lead'), line = M.bass.flat(), drums = own('drums') || {}, fill = P.fill || S.fill || { ...drums, s: '.'.repeat(B - 3) + 'oxx' };
       let no = 0; M.ch.forEach((cs, n) => { const T = at + n * B, len = B / cs.length, on = t => cs[Math.floor(t / len)], last = n === M.ch.length - 1, beat = B === 12 ? 6 : 8;
@@ -134,7 +134,9 @@ const MUSIC = (() => {
         if (has('d') && !calm) for (const [k, p] of Object.entries(last && (P.fill ? Object.keys(fill).length : 1) ? fill : drums)) row(p, n, B).forEach((x, t) => { if (x !== '.') put(T + t, 'd', k, 0, 1, x === 'X' ? 1.3 : x === 'x' ? 1 : .5) });
         no += cs.length });
       at += M.ch.length * B }
-    return { steps, length: at, parts } };
-  return { compile, chord, midi };
+    return { steps, length: at, parts, form } };
+  // samma ställe i en annan version av låten: samma del och takt, även om versionerna har olika många delar
+  const follow = (a, pos, b) => { const i = a.form.findLastIndex(f => f[1] <= pos), [name, at] = a.form[i], same = b.form.map((f, n) => [Math.abs(n - i), f]).filter(q => q[1][0] === name).sort((p, q) => p[0] - q[0] || q[1][1] - p[1][1])[0]; return same ? (same[1][1] + pos - at) % b.length : 0 };
+  return { compile, follow, chord, midi };
 })();
 if (typeof module !== 'undefined') module.exports = { SONGS, MUSIC };
