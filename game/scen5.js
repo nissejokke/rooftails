@@ -1,7 +1,7 @@
 // Mellanakt 4 (ovädret över terrassen) och slutet på bana 5. Bilderna kommer från tools/bake5c.js
 const SCEN5 = (() => {
   const R = Math.round, clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v, ease = u => { u = clamp(u); return u * u * (3 - 2 * u) }, h2 = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x) };
-  const act = [[0, 'Äntligen hemma. Båda katterna sov gott.'], [165, 'Men framåt natten kom regnet.'], [325, 'Och sedan åskan.'], [445, 'Kompisen blev rädd och sprang rakt ut i natten.'], [595, 'Katten vaknade. Platsen bredvid var tom.'], [785, 'Då blixtrade det. Någon satt högst upp i klocktornet.'], [890, 'Klockan stod på kvart i tolv.'], [985, 'Vänta på mig, sa katten. Jag kommer.'], [1075, '']], end = 1090;
+  const act = [[0, 'Home at last. Both cats were fast asleep.'], [165, 'But in the night the rain came.'], [325, 'And then the thunder.'], [445, 'The friend got scared and ran straight into the night.'], [595, 'The cat woke up. The spot next to it was empty.'], [785, 'Lightning flashed. Someone was sitting at the top of the clock tower.'], [890, 'The clock said a quarter to twelve.'], [985, 'Wait for me, said the cat. I’m coming.'], [1075, '']], end = 1090;
   const B1 = 330, B2 = 452, B3 = 795, B4 = 906, LYST = [[560, 50], [250, 60], [620, 70]]; // blixtarnas bildrutor, och mitten på de upplysta molnen i scen5.png (samma tal i bake5c.js)
   const fx = { [B1 + 2]: 'bolt', 372: 'meow', [B2 + 2]: 'bolt', 520: 'jump', 704: 'meow', [B3 + 6]: 'bolt', [B4 + 6]: 'bolt', 944: 'meow', 1000: 'meow', 1042: 'jump' };
   // blixtens styrka: två toppar tätt ihop och sedan ett sken som dör ut. I lugnt läge en enda mjuk ton
@@ -35,10 +35,10 @@ const SCEN5 = (() => {
     // kompisen: sover, rycker till, kurar ihop sig och rusar iväg
     const pal = ALL.friend2, h = t - B1 - 5, skak = t > B1 + 30 && t < B2 && !CALM ? (t >> 2 & 1) : 0;
     if (h < 0) { v.pose(pal, 5, p / 3.2 + .4, F, 161); if (t > 40 && t < 300) zzz(g, F + 18, 142, p / 2.6 + .5) } else if (h < 20) v.pose(pal, 3, .2, F, 161 - R(Math.sin(h / 20 * Math.PI) * 13)); else if (t < B2 + 5) v.pose(pal, t < 420 ? 7 : 9, t < 420 ? p : .1, F + skak, t < 420 ? 160 : 161, t >= 420); else if (t < B2 + 23) v.pose(pal, 3, .2, F, 160 - R(Math.sin((t - B2 - 5) / 18 * Math.PI) * 15)); else rusa(v, pal, (t - B2 - 23) * 3.1, F, 11);
-    if (h >= 0 && h < 34) utrop(g, F + 12, 98); if (t > 372 && t < 418) v.bubble(F + 14, 118, 'MJAU');
+    if (h >= 0 && h < 34) utrop(g, F + 12, 98); if (t > 372 && t < 418) v.bubble(F + 14, 118, 'MEOW');
     // katten: sover tungt genom alltihop, vaknar och ser sig om
     const me = ALL.cat2; if (t < 606) { v.pose(me, 5, p / 3.2, X, 161); if (t > 20) zzz(g, X + 18, 142, p / 2.6) } else if (t < 672) v.pose(me, 6, (t - 606) / 66 * .999, X, 160); else v.pose(me, 7, p / 2, X, 160, t > 742);
-    if (t > 704 && t < 748) v.bubble(X + 12, 118, 'MJAU');
+    if (t > 704 && t < 748) v.bubble(X + 12, 118, 'MEOW');
     stank(v, k, t, 4, 370, 160); stank(v, k, t + 40, 28, 78, 67); stank(v, k, t + 90, 250, 282, 128); g.restore();
     regn(v, k, t); if (!CALM) sloja(v, '#a99cff', s * .16) }
 
@@ -50,7 +50,7 @@ const SCEN5 = (() => {
     g.drawImage(ALL.scen2, ox, dy); rita(g, ALL.scen5h, 0, 270, 480, 270, ox, dy, s * (CALM ? .5 : .75)); rita(g, ALL.scen5h, 0, 0, 480, 270, ox, dy);
     // katten går fram till kanten, ser tornet, och tar sats
     const me = ALL.cat2, y = 160 + dy, K = 352 + ox - 34, p = t / 60; if (t < 795) { const u = (t - 762) / 33; v.pose(me, 1, u * 1.9, K - 32 * (1 - u), y) } else if (t < 1018) v.pose(me, 7, p / 2, K, y); else if (t < 1034) v.pose(me, 9, .1, K, y + 1); else { const u = t - 1034, x = K + u * 3.2, b = Math.max(0, x - K - 22); v.pose(me, b ? (b < 70 ? 3 : 4) : 2, b ? .3 : u * 3.2 / 33, x, y - b * .95 + b * b * .0072) }
-    if (t > 1000 && t < 1026) v.bubble(K + 10, y - 42, 'MJAU'); stank(v, 1, t, 0, 372 + ox, y); regn(v, 1, t); if (!CALM) sloja(v, '#a99cff', s * .16) }
+    if (t > 1000 && t < 1026) v.bubble(K + 10, y - 42, 'MEOW'); stank(v, 1, t, 0, 372 + ox, y); regn(v, 1, t); if (!CALM) sloja(v, '#a99cff', s * .16) }
 
   // ---- nära: urtavlan på kvart i tolv, klockan och den lilla skuggan med två ögon
   function nara(v, t) { const { g, ALL, W, CALM } = v, x0 = R(W / 2 - 130), s = sken(t - B4, CALM), moln = W / 2 + 40 - LYST[2][0] - R((t - B4) * .15), up = R(8 - 8 * ease((t - 880) / 90));
@@ -58,7 +58,7 @@ const SCEN5 = (() => {
     const kx = R(W / 2 + 22), ky = 104 - 19 + up; // skuggan sitter i valvet till höger om klockan
     rita(g, ALL.scen5n, 0, 0, 260, 270, x0, up); rita(g, ALL.scen5n, 260, 0, 260, 270, x0, up, s); rita(g, ALL.scen5s, 330, 0, 20, 19, kx, ky); rita(g, ALL.scen5s, 370, 0, 20, 19, kx, ky, s);
     if (t % 78 < 73) { g.fillStyle = '#c4f0f0'; g.fillRect(kx + 3, ky + 4, 1, 2); g.fillRect(kx + 6, ky + 4, 1, 2) }
-    sken2(v, 1, W / 2, 180 + up, .8); if (t > 944 && t < 980) v.bubble(kx + 7, ky - 15, 'MJAU');
+    sken2(v, 1, W / 2, 180 + up, .8); if (t > 944 && t < 980) v.bubble(kx + 7, ky - 15, 'MEOW');
     stank(v, 1, t, W / 2 - 84, W / 2 + 84, 104 + up); regn(v, 1, t + 300); if (!CALM) sloja(v, '#a99cff', s * .14) }
 
   function paint(v) { const { g, W, H } = v, t = v.act; g.fillStyle = '#0b1020'; g.fillRect(0, 0, W, H); t < 758 ? hemma(v, t) : t < 880 || t >= 985 ? langtbort(v, t) : nara(v, t);
@@ -76,7 +76,7 @@ const SCEN5 = (() => {
     if (klar > 0) { g.globalAlpha = klar * .8; g.fillStyle = '#c4dbe6'; g.fillRect(X(1856), y, 208, 1); g.globalAlpha = 1 }
     { const x = Math.max(b, L.pal - d); if (wt < 12) v.pose(pal, 0, p / 2.4, X(L.pal), y + 1, true); else if (!d) v.pose(pal, 7, p / 2, X(L.pal), y, true); else if (x > b) v.pose(pal, 1, d / 17, X(x), y, true); else v.pose(pal, 0, p / 2.4 + .3, X(b), y + 1) }
     { const x = Math.max(a, x1 - d), n = Math.abs(x1 - s.x), f = Math.min(1, wt / Math.max(1, n)); if (f < 1) v.pose(me, 1, f * n / 17, X(s.x + (x1 - s.x) * f), y, x1 < s.x); else if (!d) v.pose(me, 7, p / 2, X(x1), y); else if (x > a) v.pose(me, 1, d / 17 + .4, X(x), y, true); else v.pose(me, 0, p / 2.4, X(a), y + 1) }
-    if (wt > 14 && wt < 52) v.bubble(X(L.pal) - 18, y - 47, 'MJAU');
+    if (wt > 14 && wt < 52) v.bubble(X(L.pal) - 18, y - 47, 'MEOW');
     const h = wt - NOS - (L.pal - b) - 12; if (h > 0) stort(g, R(X(bx - 1)) - 3, R(y - 38 - ease(h / 45) * 10) - (h > 45 && !v.CALM ? v.tick >> 5 & 1 : 0), Math.min(1, h / 12));
     if (k > 0) { stank(v, k, v.tick, X(1856), X(2064), y); regn(v, k, v.tick) }
     if (wt > 120) for (let i = 0; i < 5; i++) { const q = (wt + i * 47) % 150, dx = R(X(1862 + h2(i + 3) * 200)), dy = 95 - v.camY + q * q * .05; if (dy < y && q > 4) { g.fillStyle = '#8fb0cf'; g.fillRect(dx, R(dy), 1, 2) } } } // det droppar från takfoten

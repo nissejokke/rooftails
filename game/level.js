@@ -2,7 +2,7 @@
 // Koordinater i pixlar, y nedåt. y på tak = taknockens höjd.
 // Bana 1: fyra ställen kräver varsin teknik: lådtornet (tass), brandmuren (klättra), breda gluggen (rusa), släta väggen (språng).
 const BANA1 = {
-  id: 1, name: 'Skymning', tid: 'takasar-tid-3', home: 'Hemma igen',
+  id: 1, name: 'Dusk', tid: 'takasar-tid-3', home: 'Home again',
   art: { sky: 'sky', city1: 'city1', city2: 'city2', city3: 'city3', level: 'level', cat: 'cat', items: 'items' },
   look: { bird: '#341a3f', line: '#1f1233', cable: '#341a3f', smoke: ['#91508f', '#f0a088'] },
   w: 4745, h: 300, start: { x: 60, y: 205 }, goalX: 4621,
@@ -43,15 +43,15 @@ const BANA1 = {
   // lektioner: en skylt vid varje ny teknik och en spökkatt som visar rörelsen medan katten är mellan x0 och x1.
   // go styr spökkatten med samma regler som i spelet: s är spökkatten, t steget, m dess minne. Svaret är knapparna den håller. ok = den lyckades
   lessons: [
-    { k: 'jump', title: 'HOPPA', sign: 92, x0: 0, x1: 172, keys: ['r', 'j'], from: 70, go: (s, t, m) => { if (s.x > 126 && s.ground && !m.done) { m.h = 24; m.done = 1 } return { r: s.x < 222, j: m.h-- > 0 } }, ok: s => s.ground && s.x > 200 },
-    { k: 'paw', title: 'SLÅ', sign: 224, x0: 196, x1: 300, crate: 0, keys: ['x'], from: 286, go: (s, t) => ({ x: t > 20 && t % 42 < 9 }), ok: s => s.crates[0] < 3 },
-    { k: 'high', title: 'HÖGT HOPP', sign: 874, x0: 815, x1: 1074, keys: ['r', 'j'], from: 856, go: (s, t, m) => { if (s.ground && s.x > 880 && s.x < 945 && !(m.h > 0) && !m.w) { m.h = 24; m.w = 34 } if (m.w) m.w--; return { r: s.x < 1112, j: m.h-- > 0 } }, ok: s => s.ground && s.y === 120 },
-    { k: 'stomp', title: 'STUDSA', sign: 1160, x0: 1130, x1: 1300, crow: 0, at: 1290, keys: ['r', 'j'], from: 1146, go: (s, t, m) => { if (s.crows[0].x - s.x < 98) m.j = 1; return { r: s.x < 1306 && !(m.j && s.crows[0].away && s.vy > 0), j: m.j } }, ok: s => s.crows[0].away > 0 },
-    { k: 'bell', title: 'VÄGGHOPP', sign: 2758, x0: 2735, x1: 2872, keys: ['l', 'r', 'j'], from: 2838, go: (s, t, m) => { m.d = m.d || 1; if (s.climb) m.c = (m.c || 0) + 1; if (t === 12 || m.c > 14) { if (m.c > 14) m.d = -m.d; m.c = 0; m.h = 20 } return { r: t > 8 && m.d > 0 && !s.bell, l: m.d < 0 && !s.bell, j: m.h-- > 0 } }, ok: s => s.bell > 0 || s.y < 62 },
-    { k: 'glide', title: 'GLID', sign: 3014, x0: 2870, x1: 3075, crow: 2, at: 3160, keys: ['r', 'f', 'd'], from: 2880, go: (s, t, m) => { if (s.x > 2926 && !m.a) { m.a = 1; m.h = 18 } if (s.ground && s.x > 3060) m.g = 1; return { r: !m.g || s.vx > 20, f: !m.g, d: m.g, j: m.h-- > 0 } }, ok: s => s.crows[2].away > 0 },
-    { k: 'climb', title: 'KLÄTTRA', sign: 3176, x0: 3120, x1: 3228, keys: ['r', 'j'], from: 3180, go: (s, t, m) => { if (s.x > 3198 && !m.a) { m.a = 1; m.h = 24 } return { r: s.x < 3262, j: m.h-- > 0 } }, ok: s => s.ground && s.y === 70 },
-    { k: 'rush', title: 'RUSA', sign: 3312, x0: 3240, x1: 3422, keys: ['r', 'f', 'j'], from: 3270, go: (s, t, m) => { if (s.x > 3408 && !m.a) { m.a = 1; m.h = 30 } return { r: s.x < 3580, f: s.x < 3575, j: m.h-- > 0 } }, ok: s => s.ground && s.x > 3555 },
-    { k: 'leap', title: 'SPRÅNG', sign: 3930, x0: 3880, x1: 4006, keys: ['d'], from: 3976, go: (s, t) => ({ d: t > 15 && t < 60, r: t > 72 && s.x < 4040 }), ok: s => s.ground && s.y === 145 },
+    { k: 'jump', title: 'JUMP', sign: 92, x0: 0, x1: 172, keys: ['r', 'j'], from: 70, go: (s, t, m) => { if (s.x > 126 && s.ground && !m.done) { m.h = 24; m.done = 1 } return { r: s.x < 222, j: m.h-- > 0 } }, ok: s => s.ground && s.x > 200 },
+    { k: 'paw', title: 'SWAT', sign: 224, x0: 196, x1: 300, crate: 0, keys: ['x'], from: 286, go: (s, t) => ({ x: t > 20 && t % 42 < 9 }), ok: s => s.crates[0] < 3 },
+    { k: 'high', title: 'HIGH JUMP', sign: 874, x0: 815, x1: 1074, keys: ['r', 'j'], from: 856, go: (s, t, m) => { if (s.ground && s.x > 880 && s.x < 945 && !(m.h > 0) && !m.w) { m.h = 24; m.w = 34 } if (m.w) m.w--; return { r: s.x < 1112, j: m.h-- > 0 } }, ok: s => s.ground && s.y === 120 },
+    { k: 'stomp', title: 'BOUNCE', sign: 1160, x0: 1130, x1: 1300, crow: 0, at: 1290, keys: ['r', 'j'], from: 1146, go: (s, t, m) => { if (s.crows[0].x - s.x < 98) m.j = 1; return { r: s.x < 1306 && !(m.j && s.crows[0].away && s.vy > 0), j: m.j } }, ok: s => s.crows[0].away > 0 },
+    { k: 'bell', title: 'WALL JUMP', sign: 2758, x0: 2735, x1: 2872, keys: ['l', 'r', 'j'], from: 2838, go: (s, t, m) => { m.d = m.d || 1; if (s.climb) m.c = (m.c || 0) + 1; if (t === 12 || m.c > 14) { if (m.c > 14) m.d = -m.d; m.c = 0; m.h = 20 } return { r: t > 8 && m.d > 0 && !s.bell, l: m.d < 0 && !s.bell, j: m.h-- > 0 } }, ok: s => s.bell > 0 || s.y < 62 },
+    { k: 'glide', title: 'SLIDE', sign: 3014, x0: 2870, x1: 3075, crow: 2, at: 3160, keys: ['r', 'f', 'd'], from: 2880, go: (s, t, m) => { if (s.x > 2926 && !m.a) { m.a = 1; m.h = 18 } if (s.ground && s.x > 3060) m.g = 1; return { r: !m.g || s.vx > 20, f: !m.g, d: m.g, j: m.h-- > 0 } }, ok: s => s.crows[2].away > 0 },
+    { k: 'climb', title: 'CLIMB', sign: 3176, x0: 3120, x1: 3228, keys: ['r', 'j'], from: 3180, go: (s, t, m) => { if (s.x > 3198 && !m.a) { m.a = 1; m.h = 24 } return { r: s.x < 3262, j: m.h-- > 0 } }, ok: s => s.ground && s.y === 70 },
+    { k: 'rush', title: 'DASH', sign: 3312, x0: 3240, x1: 3422, keys: ['r', 'f', 'j'], from: 3270, go: (s, t, m) => { if (s.x > 3408 && !m.a) { m.a = 1; m.h = 30 } return { r: s.x < 3580, f: s.x < 3575, j: m.h-- > 0 } }, ok: s => s.ground && s.x > 3555 },
+    { k: 'leap', title: 'LEAP', sign: 3930, x0: 3880, x1: 4006, keys: ['d'], from: 3976, go: (s, t) => ({ d: t > 15 && t < 60, r: t > 72 && s.x < 4040 }), ok: s => s.ground && s.y === 145 },
   ],
   // tips visas när katten kommer in mellan x0 och x1
   tips: [
@@ -61,7 +61,7 @@ const BANA1 = {
 // Bana 2: natt. Tre ställen kräver varsin rörelse: första huset (kanthugg), stupet efter fiskskylten (skatstuds) och mjölkskylten (glid).
 // Däremellan ned i en gränd och upp igen. Mellan low[0] och low[1] finns mark långt under taken.
 const BANA2 = {
-  id: 2, name: 'Månsken', tid: 'takasar-tid-b2-1', home: 'Framme!', night: 1,
+  id: 2, name: 'Moonlight', tid: 'takasar-tid-b2-1', home: 'Found you!', night: 1,
   art: { sky: 'sky2', city1: 'city1b', city2: 'city2b', city3: 'city3b', level: 'level2', cat: 'cat2', items: 'items' },
   look: { bird: '#43639c', line: '#8fb0cf', cable: '#6183b4', smoke: ['#2f4a86', '#6183b4'] },
   w: 4720, h: 520, base: 300, low: [1600, 2740], start: { x: 60, y: 200 }, goalX: 4596,
@@ -71,7 +71,7 @@ const BANA2 = {
   ],
   streets: [{ x: 1610, w: 1130, y: 470 }],
   balconies: [{ x: 412, w: 48, y: 200 }, { x: 1612, w: 44, y: 190, right: 1 }, { x: 1612, w: 66, y: 280, right: 1 }, { x: 1612, w: 44, y: 370, right: 1 }, { x: 2690, w: 48, y: 380 }, { x: 3738, w: 48, y: 178 }],
-  lows: [{ kind: 'neon', text: 'FISK', x: 787, y: 20, w: 52, h: 109 }, { kind: 'van', x: 2150, y: 400, w: 132, h: 56 }, { kind: 'neon', text: 'MJÖLK', x: 3327, y: 72, w: 62, h: 109 }], // låga passager: 14 pixlar fritt under
+  lows: [{ kind: 'neon', text: 'FISH', x: 787, y: 20, w: 52, h: 109 }, { kind: 'van', x: 2150, y: 400, w: 132, h: 56 }, { kind: 'neon', text: 'MILK', x: 3327, y: 72, w: 62, h: 109 }], // låga passager: 14 pixlar fritt under
   cans: [{ x: 1880, w: 18, h: 24 }, { x: 1902, w: 18, h: 24 }, { x: 2570, w: 56, h: 34, big: 1 }],
   fences: [{ x: 1945, w: 165, h: 60 }],
   lamps: [{ x: 1790 }, { x: 2128 }, { x: 2520 }],
@@ -102,7 +102,7 @@ const BANA2 = {
 // Bana 3: gryning i hamnen. Katten bär en skatunge som fladdrar när man håller kvar hoppet, så att fallet bromsas.
 // Två ställen kräver fladdret: det breda vattnet efter bryggan och vinden upp till kranen.
 const BANA3 = {
-  id: 3, name: 'Gryning', tid: 'takasar-tid-b3-1', home: 'Ungen är hemma!', chick: 1, harbor: 1,
+  id: 3, name: 'Dawn', tid: 'takasar-tid-b3-1', home: 'The chick is home!', chick: 1, harbor: 1,
   art: { sky: 'sky3', city1: 'city1c', city2: 'city2c', city3: 'city3c', level: 'level3', cat: 'cat', items: 'items' },
   look: { bird: '#5a6a98', line: '#4a3a58', cable: '#4a3a58', smoke: ['#e3b9c8', '#fff3d2'] },
   w: 4935, h: 520, water: 470, start: { x: 60, y: 430 }, goalX: 4825,
@@ -140,7 +140,7 @@ const BANA3 = {
 // Bana 4: tåget hem, från förmiddag till skymning. Tåget står still i banans koordinater, det är landskapet som rör sig.
 // gusts: fartvind i takt (samma takt för alla), håll nedåt så griper klorna tag. tunnels: sätter igång när katten passerar x och sveper förbi framifrån; y är takets underkant
 const BANA4 = {
-  id: 4, name: 'Tåget hem', tid: 'takasar-tid-b4-3', home: 'Äntligen hemma!', train: 1, track: 296,
+  id: 4, name: 'Train Home', tid: 'takasar-tid-b4-3', home: 'Home at last!', train: 1, track: 296,
   art: { sky: 'sky', city1: 'city1', city2: 'city2', city3: 'city3', level: 'level4', cat: 'cat', items: 'items' },
   look: { bird: '#4a5a70', line: '#3a3350', cable: '#3a3350', smoke: ['#c9b8cc', '#f4ecec'] },
   w: 4814, h: 330, start: { x: 60, y: 230 }, goalX: 4690, stop: 4440,
@@ -181,7 +181,7 @@ const BANA4 = {
 // Bana 5: åska. Först våta tak, sedan rakt upp genom klocktornet. Tornets insida är x 1600-2040, u räknas därifrån.
 // Allt som rör sig följer bildrutan (s.frame): åskledare och vind har takten 240, pendeln 192, visaren och klockslagen 480.
 const U = 1600, BANA5 = {
-  id: 5, name: 'Klocktornet', tid: 'takasar-tid-b5-1', home: 'Tolv slag!', storm: 1, night: 1, tower: { x0: U, x1: U + 440, top: 730, foot: 1340 },
+  id: 5, name: 'Clock Tower', tid: 'takasar-tid-b5-1', home: 'Midnight strikes!', storm: 1, night: 1, tower: { x0: U, x1: U + 440, top: 730, foot: 1340 },
   art: { sky: 'sky6', city1: 'city1e', city2: 'city2e', city3: 'city3e', level: 'level5', cat: 'cat2', items: 'items' },
   look: { bird: '#263a56', line: '#7c88a0', cable: '#7c88a0', smoke: ['#2f4260', '#4c7080'] },
   w: 2290, h: 1420, start: { x: 60, y: 1320 }, goalX: 1962, goalY: 228, pal: 2018,

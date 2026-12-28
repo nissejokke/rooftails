@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<html lang="sv">
+<html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Takåsar – kattspel</title>
-<meta name="claude:search" content="Takåsar, ett litet plattformsspel i pixelgrafik där en orange katt springer över stadens tak och genom gränder och hamn. Spelaren hoppar, klättrar, rusar, smyger och slår med tassen, samlar fiskar, undviker kråkor och hittar hem. Fem banor, i skymning, månsken, gryning, på ett tåg och i ett klocktorn i åska, med tangentbord eller pekskärm.">
+<title>Rooftails – a cat game</title>
+<meta name="claude:search" content="Rooftails, a small pixel-art platformer where an orange cat runs across the city rooftops and through alleys and a harbor. Jump, climb, dash, sneak and swat, collect fish, dodge magpies and find the way home. Five levels: dusk, moonlight, dawn, a train ride and a clock tower in a thunderstorm. Keyboard or touch.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Pixelify+Sans:wght@500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Jersey+10&display=swap">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -14,23 +14,23 @@ body{margin:0;background:#17113a;color:#fff3d2;font:16px/1.45 Figtree,system-ui,
 #stage{flex:1;min-height:0;display:grid;place-items:center}
 #screen{position:relative;overflow:hidden;background:#241a52}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-button{font:600 18px/1 'Pixelify Sans',Figtree,sans-serif;color:#24102e;background:#ffb75c;border:0;box-shadow:inset 0 -4px 0 #cf5f2c;min-height:44px;padding:10px 20px 14px;cursor:pointer}
+button{font:400 23px/1 'Jersey 10',Figtree,sans-serif;color:#24102e;background:#ffb75c;border:0;box-shadow:inset 0 -4px 0 #cf5f2c;min-height:44px;padding:10px 20px 14px;cursor:pointer}
 button:hover{background:#ffd98a}button:active{box-shadow:none}button:disabled{background:#853a88;color:#fff3d2;box-shadow:none}
 button:focus-visible{outline:3px solid #fff3d2;outline-offset:3px}
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:calc(var(--u)*6);padding:0 calc(var(--u)*16)}
 .panel[hidden],button[hidden]{display:none}
 #title{justify-content:flex-start;padding-top:calc(var(--u)*17)}
-h1,h2{margin:0;font:600 calc(var(--u)*34)/.95 'Pixelify Sans',Figtree,sans-serif;color:#fff3d2;text-shadow:calc(var(--u)*1) calc(var(--u)*1.5) 0 #24102e}
-h2{font-size:calc(var(--u)*22)}
+h1,h2{margin:0;font:400 calc(var(--u)*44)/.8 'Jersey 10',Figtree,sans-serif;color:#fff3d2;text-shadow:calc(var(--u)*1) calc(var(--u)*1.5) 0 #24102e}
+h2{font-size:calc(var(--u)*28)}
 .panel p{margin:0;max-width:34ch;font-size:clamp(14px,calc(var(--u)*7),20px);text-shadow:0 1px 0 #24102e,0 0 6px #24102e}
 #pause,#win{background:rgba(23,17,58,.78)}
-#scene{justify-content:flex-start;align-items:flex-start;padding:calc(var(--u)*5)}#skip{font-size:15px;padding:8px 12px}
-.row{display:flex;gap:12px;flex-wrap:wrap}#levels{display:grid;gap:12px}#levels .alt{font-size:15px}#levels b{display:none;font-weight:inherit}@media (min-width:641px){#levels button{font-size:16px;padding:10px 13px 14px}#levels .alt{font-size:14px}}
+#scene{justify-content:flex-start;align-items:flex-start;padding:calc(var(--u)*5)}#skip{font-size:20px;padding:8px 12px}
+.row{display:flex;gap:12px;flex-wrap:wrap}#levels{display:grid;gap:12px}#levels .alt{font-size:20px}#levels b{display:none;font-weight:inherit}@media (min-width:641px){#title p{max-width:none}#levels button{font-size:21px;padding:10px 13px 14px}#levels .alt{font-size:19px}}
 .alt{background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}.alt:hover{background:#853a88}
 dl{margin:0;display:flex;gap:calc(var(--u)*16);font-size:clamp(14px,calc(var(--u)*6.5),18px)}
-dt{color:#ffd098}dd{margin:0;font:600 calc(var(--u)*14)/1.1 'Pixelify Sans',Figtree,sans-serif}
+dt{color:#ffd098}dd{margin:0;font:400 calc(var(--u)*18)/1 'Jersey 10',Figtree,sans-serif}
 #tools{position:absolute;top:calc(var(--u)*5);right:calc(var(--u)*5);display:flex;gap:6px}
-#tools button{font-size:15px;padding:8px 12px;background:rgba(36,16,46,.72);color:#fff3d2;box-shadow:none}#tools button:hover{background:#5b2c7c}
+#tools button{font-size:20px;padding:8px 12px;background:rgba(36,16,46,.72);color:#fff3d2;box-shadow:none}#tools button:hover{background:#5b2c7c}
 #say{position:absolute;left:50%;bottom:calc(var(--u)*9);transform:translateX(-50%);margin:0;padding:6px 14px;background:rgba(36,16,46,.86);font-size:clamp(14px,calc(var(--u)*6),18px);text-align:center;width:max-content;max-width:92%;opacity:0;transition:opacity .25s}
 #say.on{opacity:1}
 #keys{margin:0;padding:10px 16px 14px;text-align:center;font-size:15px;color:#ffd098}
@@ -39,22 +39,22 @@ kbd{font:600 14px/1 Figtree,sans-serif;background:#3a2269;color:#fff3d2;padding:
 #pads{display:none}
 @media (pointer:coarse){#keys{display:none}#pads{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px 22px;visibility:hidden;user-select:none;-webkit-user-select:none;touch-action:none}#pads.on{visibility:visible}#pads .side{display:grid;grid-template-columns:repeat(2,minmax(64px,78px));gap:8px}#pads button{min-width:60px;min-height:60px;padding:8px;touch-action:none;background:#5b2c7c;color:#fff3d2;box-shadow:inset 0 -4px 0 #3a2269}#pads button.down{background:#853a88}#pads button.hint{outline:3px solid #fff3d2;outline-offset:-3px}#pads [data-k=j]{grid-column:1/-1;background:#ffb75c;color:#24102e;box-shadow:inset 0 -4px 0 #cf5f2c}#pads svg{display:block;margin:auto}}
 @media (pointer:coarse) and (orientation:landscape) and (max-height:500px){#pads{position:fixed;left:0;right:0;bottom:0;padding:10px 14px;pointer-events:none;opacity:.8}#pads button{pointer-events:auto}}
-@media (max-width:640px){#title p{max-width:26ch}#title{padding-top:calc(var(--u)*10);gap:calc(var(--u)*3)}#levels{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);bottom:calc(var(--u)*5);gap:8px}#levels .row{gap:8px;flex-wrap:nowrap}#levels .row:first-child{display:grid;grid-template-columns:1fr 1fr}#levels button{padding:10px 9px 14px;font-size:15px;white-space:nowrap}#levels #start5{grid-column:1/-1}#levels .alt{flex:1}#levels span{display:none}#levels b{display:inline}.panel{gap:8px}#win dl{gap:24px}dd{font-size:18px}#win p{max-width:none}#win #wbest{display:none}}
+@media (max-width:640px){#title p{max-width:26ch}#title{padding-top:calc(var(--u)*10);gap:calc(var(--u)*3)}#levels{position:absolute;left:calc(var(--u)*8);right:calc(var(--u)*8);bottom:calc(var(--u)*5);gap:8px}#levels .row{gap:8px;flex-wrap:nowrap}#levels .row:first-child{display:grid;grid-template-columns:1fr 1fr}#levels button{padding:10px 9px 14px;font-size:20px;white-space:nowrap}#levels #start5{grid-column:1/-1}#levels .alt{flex:1}#levels span{display:none}#levels b{display:inline}.panel{gap:8px}#win dl{gap:24px}dd{font-size:23px}#win p{max-width:none}#win #wbest{display:none}}
 @media (prefers-reduced-motion:reduce){#say{transition:none}}
 </style>
 </head>
 <body>
 <main id="stage"><div id="screen">
-<canvas id="game" width="480" height="270" role="img" aria-label="Spelplanen: en orange katt på taken i solnedgången"></canvas>
-<section class="panel" id="title"><h1>Takåsar</h1><p>Spring över taken, samla fiskar och hitta hem.</p><div id="levels"><div class="row"><button id="start" disabled>Laddar</button><button id="start2" disabled><span>Bana </span>2: Månsken</button><button id="start3" disabled><span>Bana </span>3: Gryning</button><button id="start4" disabled><span>Bana </span>4: Tåget hem</button><button id="start5" disabled><span>Bana </span>5: Klocktornet</button></div><div class="row"><button id="story" class="alt" disabled><span>Mellanakt</span><b>Akt</b> 1</button><button id="story2" class="alt" disabled><span>Mellanakt</span><b>Akt</b> 2</button><button id="story3" class="alt" disabled><span>Mellanakt</span><b>Akt</b> 3</button><button id="story4" class="alt" disabled><span>Mellanakt</span><b>Akt</b> 4</button></div></div></section>
-<section class="panel" id="pause" hidden><h2>Paus</h2><div class="row"><button id="resume">Fortsätt</button><button id="restart" class="alt">Börja om</button><button id="menu" class="alt">Till menyn</button></div></section>
-<section class="panel" id="win" hidden><h2 id="whead">Hemma igen</h2><p id="wline"></p><dl><div><dt>Fiskar</dt><dd id="wfish"></dd></div><div><dt>Guldfiskar</dt><dd id="wgold"></dd></div><div><dt>Tid</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><div class="row"><button id="next">Nästa bana</button><button id="again">Spela igen</button><button id="wmenu" class="alt">Till menyn</button></div></section>
-<section class="panel" id="scene" hidden><button id="skip" class="alt">Hoppa över</button></section>
-<div id="tools"><button id="bsound" aria-pressed="true">Ljud på</button><button id="bpause" hidden>Paus</button></div>
+<canvas id="game" width="480" height="270" role="img" aria-label="The game: an orange cat on the rooftops at sunset"></canvas>
+<section class="panel" id="title"><h1>Rooftails</h1><p>Race over the rooftops, collect fish and find your way home.</p><div id="levels"><div class="row"><button id="start" disabled>Loading</button><button id="start2" disabled><span>Level </span>2: Moonlight</button><button id="start3" disabled><span>Level </span>3: Dawn</button><button id="start4" disabled><span>Level </span>4: Train Home</button><button id="start5" disabled><span>Level </span>5: Clock Tower</button></div><div class="row"><button id="story" class="alt" disabled><span>Cutscene</span><b>Scene</b> 1</button><button id="story2" class="alt" disabled><span>Cutscene</span><b>Scene</b> 2</button><button id="story3" class="alt" disabled><span>Cutscene</span><b>Scene</b> 3</button><button id="story4" class="alt" disabled><span>Cutscene</span><b>Scene</b> 4</button></div></div></section>
+<section class="panel" id="pause" hidden><h2>Paused</h2><div class="row"><button id="resume">Resume</button><button id="restart" class="alt">Restart</button><button id="menu" class="alt">Main menu</button></div></section>
+<section class="panel" id="win" hidden><h2 id="whead">Home again</h2><p id="wline"></p><dl><div><dt>Fish</dt><dd id="wfish"></dd></div><div><dt>Golden fish</dt><dd id="wgold"></dd></div><div><dt>Time</dt><dd id="wtime"></dd></div></dl><p id="wbest"></p><div class="row"><button id="next">Next level</button><button id="again">Play again</button><button id="wmenu" class="alt">Main menu</button></div></section>
+<section class="panel" id="scene" hidden><button id="skip" class="alt">Skip</button></section>
+<div id="tools"><button id="bsound" aria-pressed="true">Sound on</button><button id="bpause" hidden>Pause</button></div>
 <p id="say" role="status"></p>
 </div></main>
-<p id="keys"><span><kbd>←</kbd> <kbd>→</kbd> gå</span><span><kbd>K</kbd> hoppa</span><span><kbd>J</kbd> rusa, slå när du står still</span><span><kbd>↓</kbd> smyg, släpp för språng</span><span><kbd>E</kbd> jama</span><span><kbd>P</kbd> paus</span></p>
-<div id="pads"><div class="side"><button data-k="m">Mjau</button><button data-k="d">Smyg</button><button data-k="l" aria-label="Vänster"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z"/></svg></button><button data-k="r" aria-label="Höger"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1H2v8h2V8h1V7h1V6h1V4H6V3H5V2H4z"/></svg></button></div><div class="side"><button data-k="f" aria-pressed="false">Rusa</button><button data-k="x">Tass</button><button data-k="j">Hoppa</button></div></div>
+<p id="keys"><span><kbd>←</kbd> <kbd>→</kbd> walk</span><span><kbd>K</kbd> jump</span><span><kbd>J</kbd> dash, swat when standing still</span><span><kbd>↓</kbd> sneak, let go to leap</span><span><kbd>E</kbd> meow</span><span><kbd>P</kbd> pause</span></p>
+<div id="pads"><div class="side"><button data-k="m">Meow</button><button data-k="d">Sneak</button><button data-k="l" aria-label="Left"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M6 1h2v8H6V8H5V7H4V6H3V4h1V3h1V2h1z"/></svg></button><button data-k="r" aria-label="Right"><svg width="20" height="20" viewBox="0 0 10 10" shape-rendering="crispEdges" aria-hidden="true"><path fill="currentColor" d="M4 1H2v8h2V8h1V7h1V6h1V4H6V3H5V2H4z"/></svg></button></div><div class="side"><button data-k="f" aria-pressed="false">Dash</button><button data-k="x">Paw</button><button data-k="j">Jump</button></div></div>
 <script src="level.js"></script>
 <script src="sim.js"></script>
 <script src="song.js"></script>
