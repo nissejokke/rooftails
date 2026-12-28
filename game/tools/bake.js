@@ -117,7 +117,7 @@ function alley(b, LV) { const S = LV.streets[0], x0 = S.x - 6, x1 = S.x + S.w, g
 }
 const balcony = (b, p) => { const far = p.right ? p.x + p.w - 1 : p.x, wall = p.right ? p.x : p.x + p.w; for (let i = 0; i <= p.w; i += 6) b.rect(Math.min(p.x + i, p.x + p.w - 1), p.y - 15, 1, 15, NT[2]); b.rect(p.x, p.y - 16, p.w, 1, NT[4]); b.rect(far, p.y - 16, 1, 16, NT[5]); b.rect(p.x, p.y, p.w, 4, NT[2]); b.rect(p.x, p.y, p.w, 1, NT[6]); for (let i = 3; i < p.w; i += 5) b.rect(p.x + i, p.y + 1, 2, 2, NT[4]); b.rect(p.x, p.y + 4, p.w, 1, NT[0]); const m = p.right ? 1 : -1; b.line(wall + m * 2, p.y + 24, wall + m * (p.w - 8), p.y + 5, NT[4]); b.line(wall + m * 2, p.y + 25, wall + m * (p.w - 8), p.y + 6, NT[1]) };
 // ---- förgrund: hela banan i en bild
-for (const LV of LEVELS) { const b = new Buf(LV.w, LV.h);
+for (const LV of LEVELS) { if (LV.storm) continue; /* bana 5 bakas av bake5.js, bake5b.js och bake5c.js */ const b = new Buf(LV.w, LV.h);
   const lit = x => .5 + .28 * Math.sin(x / 61) * Math.sin(x / 137 + 1);
   const brick = (x, y, w, h, up = 0) => { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const row = j / 4 | 0, o = (i + (row & 1 ? 4 : 0)) % 8; let v = 2 + (i > w - 4 ? 2.2 : i > w - 8 ? .8 : i < 3 ? -1 : 0) + (hash((i + (row & 1 ? 4 : 0)) / 8 | 0, row, x) - .5) * 1.5 + up - (j > 70 && !up ? (j - 70) / 40 : 0); if (j % 4 === 3 || o === 7) v -= 1.2; b.px(x + i, y + j, T[clamp(Math.round(v), 0, 6)]) } };
   const cap = (x, y, w) => { b.rect(x - 3, y, w + 6, 5, T[2]); b.rect(x - 3, y, w + 6, 1, T[5]); b.rect(x + w - 2, y, 5, 4, T[5]); b.rect(x + w + 2, y, 1, 4, T[6]); b.rect(x - 3, y + 4, w + 6, 1, T[0]) };

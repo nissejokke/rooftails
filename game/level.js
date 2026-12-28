@@ -178,6 +178,50 @@ const BANA4 = {
     { x0: 20, x1: 180, k: 'board' }, { x0: 300, x1: 560, k: 'hold' }, { x0: 1350, x1: 1480, k: 'hay' }, { x0: 1780, x1: 1890, k: 'man', crow: 0 }, { x0: 2100, x1: 2260, k: 'dark' }, { x0: 2625, x1: 2690, k: 'steam' }, { x0: 3440, x1: 3518, k: 'cart' }, { x0: 3850, x1: 3910, k: 'gap' }, { x0: 4255, x1: 4390, k: 'home' },
   ],
 };
-const LEVELS = [BANA1, BANA2, BANA3, BANA4];
-for (const L of LEVELS) for (const k of ['streets', 'balconies', 'lows', 'cans', 'fences', 'lamps', 'stacks', 'planks', 'towers', 'bells', 'birds', 'boats', 'buoys', 'swings', 'winds', 'lessons', 'gusts', 'tunnels', 'spouts']) L[k] = L[k] || [];
+// Bana 5: åska. Först våta tak, sedan rakt upp genom klocktornet. Tornets insida är x 1600-2040, u räknas därifrån.
+// Allt som rör sig följer bildrutan (s.frame): åskledare och vind har takten 240, pendeln 192, visaren och klockslagen 480.
+const U = 1600, BANA5 = {
+  id: 5, name: 'Klocktornet', tid: 'takasar-tid-b5-1', home: 'Tolv slag!', storm: 1, night: 1, tower: { x0: U, x1: U + 440, top: 730, foot: 1340 },
+  art: { sky: 'sky6', city1: 'city1e', city2: 'city2e', city3: 'city3e', level: 'level5', cat: 'cat2', items: 'items' },
+  look: { bird: '#263a56', line: '#7c88a0', cable: '#7c88a0', smoke: ['#2f4260', '#4c7080'] },
+  w: 2290, h: 1420, start: { x: 60, y: 1320 }, goalX: 1962, goalY: 228, pal: 2018,
+  roofs: [{ x: -20, w: 300, y: 1320 }, { x: 336, w: 230, y: 1300 }, { x: 628, w: 150, y: 1268 }, { x: 860, w: 190, y: 1296 }, { x: 1110, w: 130, y: 1240 }, { x: 1300, w: 276, y: 1340 }],
+  chimneys: [{ x: 140, w: 26, h: 28, pipes: 1 }, { x: 470, w: 28, h: 36, pipes: 1 }, { x: 1392, w: 26, h: 30, pipes: 1 }],
+  blocks: [ // murar, bjälklag och avsatser. brick = tegel som klorna fäster i
+    { x: U - 24, y: 228, w: 24, h: 922, k: 'mur' }, { x: U - 24, y: 1150, w: 24, h: 140, brick: 1, k: 'mur' }, { x: U - 24, y: 1340, w: 488, h: 90, k: 'golv' },
+    { x: U + 70, y: 1150, w: 24, h: 135, brick: 1, k: 'pelare' }, { x: U + 94, y: 1150, w: 92, h: 10, k: 'golv' }, { x: U + 246, y: 1150, w: 34, h: 10, k: 'hylla' }, { x: U + 340, y: 1150, w: 100, h: 10, k: 'golv' },
+    { x: U + 296, y: 1048, w: 44, h: 10, k: 'hylla' }, { x: U, y: 990, w: 62, h: 10, k: 'golv' }, { x: U + 74, y: 908, w: 50, h: 10, k: 'hylla' }, { x: U + 350, y: 880, w: 90, h: 10, k: 'golv' },
+    { x: U + 440, y: 880, w: 24, h: 460, k: 'mur' }, { x: U + 440, y: 780, w: 24, h: 100, brick: 1, k: 'mur' }, { x: U - 24, y: 730, w: 488, h: 10, k: 'gesims' },
+    { x: 2064, y: 780, w: 62, h: 8, k: 'stall' }, { x: 2136, y: 738, w: 50, h: 6, k: 'stall' }, { x: 2076, y: 696, w: 36, h: 6, k: 'stall' }, { x: 2136, y: 652, w: 50, h: 6, k: 'stall' },
+    { x: U + 440, y: 570, w: 24, h: 110, brick: 1, k: 'horn' }, { x: 1985, y: 570, w: 55, h: 8, k: 'avsats' }, { x: U, y: 435, w: 92, h: 8, k: 'avsats' }, { x: 1856, y: 228, w: 208, h: 10, k: 'gesims' },
+  ],
+  planks: [{ x: 1898, w: 34, y: 552, k: 'III' }],
+  rods: [ // r = hur långt ut blixten når, h = höjden, ph = förskjutning
+    { x: 420, y: 1300, h: 52, r: 30, ph: 60 }, { x: 703, y: 1268, h: 60, r: 78, ph: 0, roof: 1 }, { x: 897, y: 1296, h: 50, r: 26, ph: 120 }, { x: 992, y: 1296, h: 58, r: 26, ph: 0 }, { x: 1175, y: 1240, h: 64, r: 34, ph: 180 },
+    { x: 2070, y: 690, h: 124, r: 14, ph: 72, pipe: 1 },
+  ],
+  pends: [{ x: U + 263, y: 1005, len: 130, amp: .66, period: 192, r: 16 }],
+  lods: [{ a: U + 352, b: U + 400, w: 32, y: 1105, d: 22 }],                    // två lod i samma kedja: det ena sjunker, det andra stiger
+  gears: [{ x: U + 205, y: 1075, r: 64, v: 55, k: 0 }, { x: U + 105, y: 1025, r: 48, v: -55, k: 1 }, { x: U + 240, y: 952, r: 64, v: -55, k: 2 }], // v = kuggarnas fart, plus är åt höger på ovansidan
+  hand: { x: 1820, y: 530, len: 98, tail: 26 },
+  loose: [{ x: 1716, y: 394 }, { x: 1788, y: 352 }, { x: 1716, y: 310 }, { x: 1788, y: 268 }],
+  rubble: [{ x: 1652, y0: 250, y1: 435 }, { x: 1734, y0: 250, y1: 725 }, { x: 1814, y0: 250, y1: 725 }], // vart tredje klockslag släpper en sten i varje spalt
+  bells: [{ x: 1902, y: 176 }],
+  gusts: [{ x0: 2064, x1: 2290, y0: 640, y1: 776, dir: 1 }],  // nedersta ställningen ligger i lä, där står lyktan
+  falls: [{ x0: 2064, x1: 2300, y: 860 }],                                    // utanför tornet: hit ner men inte längre
+  dormers: [], ropes: [], stacks: [], crates: [], bouncers: [], towers: [], crows: [], pigeons: [{ x: 210, n: 3 }], antennas: [], lessons: [],
+  gold: [[992, 1222], [U + 240, 826], [2208, 616]],
+  lanterns: [{ x: 352, y: 1300 }, { x: 1028, y: 1296 }, { x: 1326, y: 1340 }, { x: U + 128, y: 1150 }, { x: U + 424, y: 1150 }, { x: U + 18, y: 990 }, { x: U + 412, y: 880 }, { x: 2112, y: 780 }, { x: 2030, y: 570 }, { x: U + 26, y: 435 }],
+  fish: [
+    [120, 1304], [153, 1274], [190, 1304], [250, 1304], [308, 1272], [390, 1284], [484, 1246], [530, 1284], [596, 1250], [660, 1252], [745, 1252], [800, 1224], [838, 1232], [940, 1280], [975, 1280], [1080, 1240], [1130, 1224], [1215, 1224], [1268, 1230], [1405, 1294], [1470, 1324], [1540, 1324],
+    [U + 35, 1300], [U + 35, 1250], [U + 35, 1200], [U + 35, 1165], [U + 170, 1134], [U + 216, 1106], [U + 263, 1134], [U + 312, 1106], [U + 368, 1076], [U + 416, 1078], [U + 310, 1032], [U + 262, 1002], [U + 205, 985], [U + 152, 966], [U + 105, 950], [U + 40, 974], [U + 34, 925], [U + 98, 892], [U + 156, 868], [U + 240, 852], [U + 318, 860], [U + 372, 864], [U + 430, 820],
+    [2085, 764], [2160, 722], [2126, 700], [2094, 680], [2160, 636], [2072, 610], [2072, 580], [2008, 554], [1956, 530], [1915, 536], [1872, 512], [1790, 512], [1745, 480], [1716, 440], [1670, 419], [1734, 372], [1814, 330], [1734, 288], [1814, 246], [1880, 212], [1930, 212],
+  ],
+  tips: [
+    { x0: 356, x1: 500, k: 'rod' }, { x0: 1588, x1: 1672, y0: 1240, k: 'shaft' }, { x0: U + 94, x1: U + 190, y0: 1100, y1: 1160, k: 'pend' }, { x0: U + 340, x1: U + 440, y0: 1060, y1: 1160, k: 'lod' }, { x0: U + 296, x1: U + 340, y0: 1010, y1: 1052, k: 'gear' }, { x0: U, x1: U + 62, y0: 960, y1: 995, k: 'leap' },
+    { x0: 2064, x1: 2126, y0: 740, y1: 790, k: 'pipe' }, { x0: 1985, x1: 2050, y0: 540, y1: 575, k: 'hand' }, { x0: U, x1: U + 92, y0: 400, y1: 440, k: 'strike' },
+  ],
+};
+const LEVELS = [BANA1, BANA2, BANA3, BANA4, BANA5];
+for (const L of LEVELS) for (const k of ['streets', 'balconies', 'lows', 'cans', 'fences', 'lamps', 'stacks', 'planks', 'towers', 'bells', 'birds', 'boats', 'buoys', 'swings', 'winds', 'lessons', 'gusts', 'tunnels', 'spouts', 'blocks', 'rods', 'pends', 'lods', 'gears', 'rubble', 'falls']) L[k] = L[k] || [];
 if (typeof module !== 'undefined') module.exports = LEVELS;
