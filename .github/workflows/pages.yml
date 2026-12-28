@@ -1,0 +1,43 @@
+# Lägger ut spelet på GitHub Pages vid varje push till main.
+name: Publicera spelet
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  bygg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - name: Snabba kontroller
+        run: |
+          for f in game/*.js; do node --check "$f"; done
+          node game/tools/testsave.js
+          node game/tools/testsong.js
+      - name: Samla filerna som sidan behöver
+        run: |
+          mkdir _site
+          cp -r game/index.html game/*.js game/assets _site/
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+  publicera:
+    needs: bygg
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.ut.outputs.page_url }}
+    steps:
+      - id: ut
+        uses: actions/deploy-pages@v5
